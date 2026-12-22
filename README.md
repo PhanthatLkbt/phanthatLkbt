@@ -1,4 +1,4 @@
-<img src="./ocean.jpg" width="100%" alt="A turquoise wave breaking in the open sea" />
+<img src="./ocean.jpg?v=2" width="100%" alt="Golden sunlight shimmering on calm water" />
 
 ### Hi, I’m Phanthat.
 
