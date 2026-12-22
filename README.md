@@ -1,4 +1,4 @@
-<img src="./ocean.jpg?v=2" width="100%" alt="Golden sunlight shimmering on calm water" />
+<img src="./ocean.jpg?v=3" width="100%" alt="White sunlight glinting across gently rolling blue waves" />
 
 ### Hi, I’m Phanthat.
 
