@@ -1,4 +1,4 @@
-<img src="./ocean.gif?v=4" width="100%" alt="Jack sits on a white diving board and watches a silver fish leap from the deep blue sea" />
+<img src="./ocean.gif?v=5" width="100%" alt="Jack fishes from a white diving board as a silver fish jumps beside his red float on a sunlit blue sea" />
 
 ### Hi, I’m Phanthat.
 
