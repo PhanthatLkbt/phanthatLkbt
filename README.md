@@ -1,4 +1,4 @@
-<img src="./ocean.gif" width="100%" alt="White sunlight shimmering across gently rolling blue waves" />
+<img src="./ocean.gif?v=4" width="100%" alt="Jack sits on a white diving board and watches a silver fish leap from the deep blue sea" />
 
 ### Hi, I’m Phanthat.
 
