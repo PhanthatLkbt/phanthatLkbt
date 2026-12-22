@@ -10,7 +10,7 @@ How do you count each item exactly once when a conveyor stops and starts again? 
 <summary>Tools I use</summary>
 
 - **Computer vision** · Python, YOLO
-- **Edge AI** · NVIDIA Jetson, TensorRT
+- **Edge AI** · TensorRT
 - **Production data** · MQTT, PostgreSQL
 
 </details>
