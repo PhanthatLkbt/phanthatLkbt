@@ -4,8 +4,8 @@
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const E = require('./engine.js');
 const PORT = +process.env.PORT || 3000;
-const FILES = { '/': 'index.html', '/index.html': 'index.html', '/engine.js': 'engine.js', '/qrcode.js': 'qrcode.js' };
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+const FILES = { '/': 'index.html', '/index.html': 'index.html', '/engine.js': 'engine.js', '/qrcode.js': 'qrcode.js', '/sw.js': 'sw.js', '/manifest.webmanifest': 'manifest.webmanifest', '/icon-192.png': 'icon-192.png', '/icon-512.png': 'icon-512.png', '/icon-maskable-512.png': 'icon-maskable-512.png', '/apple-touch-icon.png': 'apple-touch-icon.png', '/favicon.ico': 'icon-192.png' };
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png' };
 const rooms = new Map();          // รหัสห้อง -> ห้อง
 const waiting = new Map();        // รหัสห้อง -> คนที่รออัปเดตอยู่
 const seen = new Map();           // โทเคน -> เวลาที่เห็นล่าสุด
@@ -31,7 +31,7 @@ const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     if (req.method === 'GET' && FILES[u.pathname]) {
       const f = path.join(__dirname, FILES[u.pathname]);
-      res.writeHead(200, { 'content-type': TYPE[path.extname(f)], 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' });
+      res.writeHead(200, { 'content-type': TYPE[path.extname(f)], 'cache-control': 'no-cache', 'x-nianpa': '1', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' });
       return fs.createReadStream(f).pipe(res);
     }
     if (u.pathname === '/api/ping') return json(res, 200, { ok: true, lan: `http://${lan()}:${PORT}` });

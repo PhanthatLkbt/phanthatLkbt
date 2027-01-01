@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>เนียนปะ? เกมปาร์ตี้จับโป๊ะ</title>
 <meta name="claude:search" content="เกมปาร์ตี้ภาษาไทยแนวจับโป๊ะ 4 เกม หมาป่า สายลับ คนรู้คำ ใครเนียน สร้างห้องแล้วให้เพื่อนสแกน QR เล่นคนละเครื่อง จอสีสดคือถึงตาคุณ จอมืดคือรอ มีโหมดลองกดกับบอท Thai party game of social deduction, similar to werewolf, spyfall and undercover, with one phone per player and a solo practice mode with bots.">
+<meta name="theme-color" content="#271e4d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="เนียนปะ?">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Noto+Sans+Thai:wght@400;600&display=swap">
 <style>
 :root{--bg:#271e4d;--card:#3a2f68;--line:#5a4d92;--ink:#fffaf0;--dim:#beb8d8;--key:#bda6ff;--dark:#1b1830;--duck:#ffcb45;--wolf:#a88bff;--word:#ff8fb3;--spy:#4acbb0;--king:#ff8063;--f:Mitr,"Noto Sans Thai",sans-serif}
@@ -83,7 +88,7 @@ input{width:100%;height:66px;border:3px solid var(--line);border-radius:20px;bac
 .pic,.av.big,.av.mid2{animation:bob 1s infinite alternate ease-in-out}@keyframes bob{from{transform:translateY(3px)}to{transform:translateY(-5px)}}
 .card{background:repeating-linear-gradient(45deg,#2a2550 0 16px,#332d61 16px 32px);border:6px solid #fff}.card.open{background:var(--ink);border-color:var(--dark)}
 .home .games button{box-shadow:0 5px 0 #0006;border:3px solid #fff}.home .games span{position:relative;padding:0;height:92px}.home .games span svg{position:absolute;inset:0}.home .games span svg+svg{top:8px;height:calc(100% - 8px)}
-.home .games small{color:#dcd6f2}
+.home .games button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}.home .games small{color:#dcd6f2;font-size:14px;padding:0 4px}.home .games small i{font-style:normal;white-space:nowrap}
 .logo{position:relative;display:inline-block;padding:16px 8px 0}.logo .q{color:#ffcb45}.logo .eyes{position:absolute;left:55%;top:-2px;width:58px;height:34px}
 .score div{align-items:center;background:#ffffff14;border:0;border-radius:12px;padding:3px 10px 3px 4px}.score{gap:6px}.score .av{width:28px;height:28px}
 .fall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}.fall i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 2.6s linear 2 both}@keyframes fall{to{transform:translate(30px,105vh) rotate(700deg)}}
@@ -126,7 +131,7 @@ const av=(p,k='')=>`<svg class="av ${k}" viewBox="0 -6 60 66" style="color:${PAL
 const chipP=p=>`<span class="chip">${av(p)}${esc(p.n)}</span>`;
 const DESC={wolf:['หาหมาป่าที่แฝงตัว','6–20 คน · 15–30 นาที'],spy:['หาคนที่ไม่รู้ว่าอยู่ที่ไหน','4–20 คน · 8–12 นาที'],word:['ถามจนเดาคำได้ แล้วจับมือชง','4–20 คน · ตั้งเวลาได้'],duck:['หาคนที่ได้คำไม่เหมือนเพื่อน','4–20 คน · 6–10 นาที']};
 const ls={get(k){try{return JSON.parse(localStorage.getItem('nianpa-'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('nianpa-'+k):localStorage.setItem('nianpa-'+k,JSON.stringify(v))}catch{}}};
-let V=null,scr='load',net=null,online=false,base='',want='duck',code='',sel=null,open=false,key='',last='',deadline=0,busy=false,held=false,dirty=false,slow=0,snd=ls.get('snd')!==false,prevTodo=null;
+let ask=null,V=null,scr='load',net=null,online=false,base='',want='duck',code='',sel=null,open=false,key='',last='',deadline=0,busy=false,held=false,dirty=false,slow=0,snd=ls.get('snd')!==false,prevTodo=null;
 
 /* ---------- เสียงและสั่น ---------- */
 let ac;const beep=(f,d=.12,w=0)=>{if(!snd)return;try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}};
@@ -225,7 +230,8 @@ function result(){const v=V,g=v.game,t=v.side=='town';
 
 /* ---------- หน้าก่อนเข้าเกม ---------- */
 const S={load:()=>'<div class="s"><div class="mid"><h1>กำลังเข้าห้อง...</h1></div></div>',
- home:()=>`<div class="s home"><div class="mid"><h1 class="logo" tabindex="-1">เนียนปะ<span class="q">?</span><svg class="eyes" viewBox="0 0 58 34" aria-hidden="true" stroke="#1b1830" stroke-width="3"><circle cx="17" cy="17" r="14" fill="#fff"/><circle cx="41" cy="17" r="14" fill="#fff"/><circle cx="21" cy="19" r="6" fill="#1b1830"/><circle cx="45" cy="19" r="6" fill="#1b1830"/></svg></h1><p><b>แตะเกมที่อยากเล่น</b> ${online?'แล้วให้เพื่อนสแกนตาม':'ลองกดคนเดียวกับบอทได้เลย'}</p><div class="games">${['wolf','spy','word','duck'].map(k=>`<button data-a="pick" data-v="${k}" style="--c:var(--${k})"><span>${ic('sc-'+k,'')}${ic(k,'')}</span>${G[k].n}<small>${DESC[k][0]}<br>${DESC[k][1]}</small></button>`).join('')}</div>${online?'<p class="or">เพื่อนสร้างห้องแล้ว</p><button data-a="code" style="width:100%;min-height:58px;font-size:20px;border:3px solid #fff">ใส่รหัสเข้าห้อง</button>':''}<button class="alt" data-a="how">วิธีเล่น</button></div></div>`,
+ home:()=>`<div class="s home"><div class="mid"><h1 class="logo" tabindex="-1">เนียนปะ<span class="q">?</span><svg class="eyes" viewBox="0 0 58 34" aria-hidden="true" stroke="#1b1830" stroke-width="3"><circle cx="17" cy="17" r="14" fill="#fff"/><circle cx="41" cy="17" r="14" fill="#fff"/><circle cx="21" cy="19" r="6" fill="#1b1830"/><circle cx="45" cy="19" r="6" fill="#1b1830"/></svg></h1><p><b>แตะเกมที่อยากเล่น</b> ${online?'แล้วให้เพื่อนสแกนตาม':'ลองกดคนเดียวกับบอทได้เลย'}</p><div class="games">${['wolf','spy','word','duck'].map(k=>`<button data-a="pick" data-v="${k}" style="--c:var(--${k})"><span>${ic('sc-'+k,'')}${ic(k,'')}</span>${G[k].n}<small>${DESC[k][0]}<br>${DESC[k][1].split(' · ').map(x=>`<i>${x}</i>`).join(' · ')}</small></button>`).join('')}</div>${online?'<p class="or">เพื่อนสร้างห้องแล้ว</p><button data-a="code" style="width:100%;min-height:58px;font-size:20px;border:3px solid #fff">ใส่รหัสเข้าห้อง</button>':''}<div class="row"><button class="alt" data-a="how">วิธีเล่น</button>${ask?'<button class="alt" data-a="install">ติดตั้งเป็นแอป</button>':''}</div></div></div>`,
+ wake:()=>`<div class="s"><div class="mid">${ic('zzz')}<h1 tabindex="-1">${navigator.onLine?'กำลังปลุกเกม...':'ไม่มีเน็ต'}</h1><p class="dim">${navigator.onLine?'ไม่มีคนเล่นมาสักพัก รอประมาณ 1 นาที เดี๋ยวเข้าเอง':'ต่อเน็ตแล้วเกมจะเข้าเอง'}</p></div></div>`,
  code:()=>page({back:1,h:'ใส่รหัส 4 หลัก',p:'ดูรหัสบนจอของคนสร้างห้อง',b:`<input id="code" class="code" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="รหัสห้อง 4 หลัก" placeholder="0000" value="${esc(code)}">`,f:btn('tocode','ต่อไป')}),
  name:()=>page({back:1,act:0,pic:code?'':ic(want),h:'ชื่อเล่นของคุณ',p:code?`กำลังเข้าห้อง ${esc(code)}`:`สร้างห้อง${G[want].n}`,b:`<input id="name" maxlength="12" autocomplete="nickname" aria-label="ชื่อเล่น" placeholder="พิมพ์ชื่อเล่น" value="${esc(ls.get('name')||'')}">`,f:btn('enter',code?'เข้าห้อง':online?'สร้างห้อง':'ลองเล่นกับบอท')})};
 function draw(){if(held){dirty=true;return}dirty=false;const f=document.activeElement?.dataset?.v,y=scrollY;app.innerHTML=scr=='game'?game():S[scr]();app.style.height='100%';scrollTo(0,y);clock();
@@ -238,7 +244,7 @@ const send=async a=>{if(busy)return;busy=true;try{await net.act({...a,n:V.no})}c
 const show=(h,k='')=>{dlg.innerHTML=h;dlg.dataset.k=k;if(!dlg.open)dlg.showModal()};
 const HOW=()=>`<h2>วิธีเล่น</h2><div class="how"><div style="--c:var(--duck)"><i></i><p><b>จอสีสด = ตาคุณ</b>อ่านบรรทัดใหญ่ แล้วกดปุ่มล่างสุด</p></div><div style="--c:#14102c"><i></i><p><b>จอมืด = รอ</b>ไม่ต้องกดอะไร ฟังเพื่อนไปก่อน</p></div>${['wolf','spy','word','duck'].map(k=>`<div style="--c:var(--${k})">${ic(k,'')}<p><b>${G[k].n}</b>${{wolf:'กลางคืนหมาป่าเลือกเหยื่อ กลางวันทุกคนคุยแล้วโหวตออก จับหมาป่าครบ ชาวบ้านชนะ',spy:'ทุกคนรู้สถานที่ยกเว้นสายลับ ผลัดกันถาม 2 รอบแล้วโหวตจับ สายลับที่โดนจับทายสถานที่แก้ตัวได้',word:'ถามคนตอบจนเดาคำลับได้ แล้วโหวตจับมือชงที่แอบรู้คำอยู่แล้ว',duck:'ส่วนใหญ่ได้คำเดียวกัน บางคนได้คำคล้าย ๆ ใบ้คนละ 2 รอบ รอบละคำ แล้วโหวตจับ'}[k]}</p></div>`).join('')}<div style="--c:var(--king)">${ic('crown','')}<p><b>พระราชา</b>จบตาแล้วสุ่ม 1 คนจากฝั่งที่ชนะ สั่งได้ 1 อย่าง ทุกคนต้องทำตาม</p></div></div><div class="b"><button class="go" data-a="close">เข้าใจแล้ว</button></div>`;
 const A={
- pick(b){want=b.dataset.v;code='';scr='name';draw()},code(){scr='code';draw()},home(){code='';try{history.replaceState(null,'','#')}catch{}scr='home';draw()},
+ pick(b){want=b.dataset.v;code='';scr='name';draw()},code(){scr='code';draw()},async install(){if(!ask)return;const a=ask;ask=null;a.prompt();await a.userChoice.catch(()=>{});draw()},home(){code='';try{history.replaceState(null,'','#')}catch{}scr='home';draw()},
  tocode(){const c=$('#code').value.replace(/\D/g,'');if(c.length!=4)return toast('รหัสมี 4 ตัวเลข');code=c;scr='name';draw()},
  async enter(){const n=$('#name').value.trim();if(!n){$('#name').focus();return toast('พิมพ์ชื่อเล่นก่อนนะ')}ls.set('name',n);if(busy)return;
   if(!online){$('#demo').innerHTML='<p class="demo">โหมดลองกด: เพื่อน 11 คนเป็นบอท</p>';return enter('1234','',local(n,want))}
@@ -260,7 +266,13 @@ app.addEventListener('input',e=>{if(e.target.id=='code'){e.target.value=e.target
 /* ไม่วาดจอใหม่ระหว่างนิ้วแตะอยู่ ไม่งั้นปุ่มจะกดไม่ติด */
 addEventListener('pointerdown',()=>{held=true},true);for(const x of['pointerup','pointercancel'])addEventListener(x,()=>setTimeout(()=>{held=false;if(dirty)draw()},60),true);
 
-(async()=>{try{const r=await fetch('api/ping',{cache:'no-store'}),j=await r.json();online=!!j.ok;const lh=/^(localhost|127\.)/.test(location.hostname);base=(lh?j.lan:location.origin)+'/'}catch{base=location.href.split('#')[0]}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(scr=='home')draw()});
+addEventListener('appinstalled',()=>{ask=null;if(scr=='home')draw()});
+const ping=async()=>{const r=await fetch('api/ping',{cache:'no-store'}),j=await r.json();if(!j.ok)throw 0;return j};
+(async()=>{let j=null;try{j=await ping()}catch{}
+ /* หน้านี้มาจากที่เก็บไว้ในเครื่อง แปลว่าเซิร์ฟเวอร์หลับหรือเน็ตหลุด: รอจนตื่นแล้วโหลดของใหม่ */
+ if(!j&&navigator.serviceWorker?.controller){scr='wake';for(;;){draw();await new Promise(r=>setTimeout(r,2500));try{await ping();location.reload();return}catch{}}}
+ if(j){online=true;base=(/^(localhost|127\.)/.test(location.hostname)?j.lan:location.origin)+'/';navigator.serviceWorker?.register('/sw.js').catch(()=>{})}else base=location.href.split('#')[0];
  const h=location.hash.slice(1),s=ls.get('room');
  if(online&&s?.tok&&(!/^\d{4}$/.test(h)||h==s.c))return enter(s.c,s.tok);
  if(online&&/^\d{4}$/.test(h)){code=h;scr='name'}else scr='home';draw()})();
