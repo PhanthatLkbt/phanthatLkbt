@@ -75,9 +75,11 @@ setInterval(() => {
     const open = new Set([...(waiting.get(r.code) || [])].map(w => w.tok));
     for (const p of r.P) if (!open.has(p.tok) && now - (seen.get(p.tok) || 0) > 12000) E.setOn(r, p.id, false);
     const h = r.P.find(p => p.id === r.host); if (h && !h.on && now - (seen.get(h.tok) || 0) > 45000) E.passHost(r);
-    E.tick(r, now); flush(r);
+    try { E.tick(r, now); flush(r); } catch (e) { console.error('ห้อง', r.code, e); } // ห้องเดียวพัง ห้องอื่นต้องเล่นต่อได้
     if (now - r.touched > 3 * 3600e3) { r.P.forEach(p => seen.delete(p.tok)); rooms.delete(r.code); waiting.delete(r.code); }
   }
 }, 500);
 
-server.listen(PORT, () => console.log(`\n  เนียนปะ? พร้อมเล่นแล้ว\n\n  เปิดในเครื่องนี้      http://localhost:${PORT}\n  มือถือใน Wi-Fi เดียวกัน  http://${lan()}:${PORT}\n\n  เลือกเกม แล้วให้เพื่อนสแกน QR บนจอ\n`));
+/* โฮสต์อย่าง Render ใช้การเชื่อมต่อซ้ำ ถ้าเราปิดเร็วไปจะเจอ 502 เป็นพัก ๆ */
+server.keepAliveTimeout = 120000; server.headersTimeout = 125000;
+server.listen(PORT, '0.0.0.0', () => console.log(`\n  เนียนปะ? พร้อมเล่นแล้ว\n\n  เปิดในเครื่องนี้      http://localhost:${PORT}\n  มือถือใน Wi-Fi เดียวกัน  http://${lan()}:${PORT}\n\n  เลือกเกม แล้วให้เพื่อนสแกน QR บนจอ\n`));
