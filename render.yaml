@@ -1,0 +1,14 @@
+# เปิดเกมบน Render แบบฟรี
+services:
+  - type: web
+    name: nianpa-party
+    runtime: node
+    plan: free
+    region: singapore
+    branch: nianpa-party
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /api/ping
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

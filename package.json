@@ -1,0 +1,9 @@
+{
+  "name": "nianpa-party",
+  "version": "1.0.0",
+  "private": true,
+  "description": "เนียนปะ? เกมปาร์ตี้จับโป๊ะ สแกนแล้วเล่นคนละเครื่อง",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
