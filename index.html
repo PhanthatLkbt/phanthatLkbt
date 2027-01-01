@@ -63,6 +63,7 @@ input{width:100%;height:66px;border:3px solid var(--line);border-radius:20px;bac
 
 /* ---------- สีสัน ---------- */
 .times{grid-template-columns:repeat(6,1fr)}.times button{font-size:20px}
+.nxt{min-height:62px;font-size:19px;border-radius:20px}
 .royal{position:relative;padding-top:56px}.royal .cr{position:absolute;left:50%;top:0;width:104px;height:64px;margin-left:-52px;z-index:1;overflow:visible;animation:drop .5s ease-out}@keyframes drop{from{transform:translateY(-120px) rotate(-25deg)}70%{transform:translateY(8px) rotate(6deg)}}
 .royal .av{display:block;animation:none}.idea{background:#fffaf0;color:var(--dark);border-radius:18px;padding:12px 16px;font-weight:600;font-size:19px;width:100%}
 .s{--base:#271e4d;background:radial-gradient(circle,#ffffff12 5px,transparent 5.5px) 0 0/44px 44px,radial-gradient(circle,#ffffff12 5px,transparent 5.5px) 22px 22px/44px 44px,var(--base)}
@@ -157,8 +158,8 @@ function page(o){const st=V&&V.ph!='lobby'&&V.ph!='result'&&V.ph!='king'?G[V.gam
  <div class="mid">${o.pic||''}<h1 tabindex="-1" ${o.win?'style="color:var(--c);font-size:38px"':""}>${o.h}</h1>${o.p?`<p class="dim">${o.p}</p>`:''}${o.b||''}</div>
  <div class="end">${o.mine&&V.mine?`<button class="mine" data-a="peek">${V.mine.k||V.game=='spy'||V.mine.b=='นักทาย'?'ดูบทของฉัน':'ดูคำของฉัน'}</button>`:''}${o.f||''}</div></div>`}
 const secret=m=>`<span>${m.h}</span><b>${esc(m.b)}</b><span>${m.s}</span>${m.m?`<span class="mis">ภารกิจตอนตอบ: ${m.m}</span>`:''}${m.list?`<span class="l"><u>${m.lh}</u><br>${names(m.list)}</span>`:''}`;
-const force=()=>V.me.host?`<button class="alt" id="fc" data-a="force" hidden>เพื่อนค้างอยู่? ข้ามไปเลย</button>`:'';
-const waiting=(h,p,o={})=>page({h,p,f:(o.act?'<p class="no">ไม่ต้องกดอะไร พูดออกเสียงได้เลย</p>':NOPRESS)+force(),mine:true,...o,pic:o.who?`<div class="duo">${o.who.map(x=>av(x,o.who.length>1?'mid2':'big')).join('')}</div>`:ic(o.pic||'zzz',o.sm?'pic sm':'pic')});
+const force=()=>V.me.host&&V.ph=='turn'?`<button class="mine nxt" data-a="force">หัวห้อง: ${V.nx?`ไปคนต่อไป (${esc(V.nx.n)})`:'ครบแล้ว ไปช่วงคุยกัน'}</button>`:V.me.host?`<button class="alt" id="fc" data-a="force" hidden>เพื่อนค้างอยู่? ข้ามไปเลย</button>`:'';
+const waiting=(h,p,o={})=>page({h,p,f:(o.act?'<p class="no">ไม่ต้องกดอะไร พูดออกเสียงได้เลย</p>':V.me.host&&V.ph=='turn'?'':NOPRESS)+force(),mine:true,...o,pic:o.who?`<div class="duo">${o.who.map(x=>av(x,o.who.length>1?'mid2':'big')).join('')}</div>`:ic(o.pic||'zzz',o.sm?'pic sm':'pic')});
 const picks=(list,fn)=>`<div class="pick">${list.map(x=>`<button data-a="sel" data-v="${esc(x.id??x)}" aria-pressed="${sel==(x.id??x)}">${x.id?av(x):''}<span class="t">${esc(x.n??x)}${fn?fn(x):''}</span></button>`).join('')}</div>`;
 const selName=()=>{const x=(V.cand||V.list||[]).find(x=>(x.id??x)==sel);return x?esc(x.n??x):''};
 const choose=(h,p,t,empty,verb,o={})=>page({act:1,time:1,h,p,b:picks(V.cand||V.list,o.fn),f:btn('send',sel?`${verb} ${selName()}`:empty,`data-t="${t}" ${sel?'':'disabled'}`),mine:o.mine??true,...o});
