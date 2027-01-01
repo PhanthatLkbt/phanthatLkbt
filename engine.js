@@ -27,14 +27,14 @@
   const P = (r, id) => r.P.find(p => p.id === id);
   const bump = r => { r.v++; r.touched = Date.now(); };
 
-  function newRoom(code, game) { return { code, game, ph: 'lobby', v: 1, P: [], host: null, deck: {}, end: 0, turnUp: {}, done: {}, g: null, touched: Date.now() }; }
+  function newRoom(code, game) { return { code, game, ph: 'lobby', v: 1, P: [], host: null, deck: {}, end: 0, turnUp: {}, kingOn: true, kings: {}, done: {}, g: null, touched: Date.now() }; }
   function join(r, name, tok) {
     if (r.P.length >= MAX) throw new Error('ห้องเต็มแล้ว (20 คน)');
     let base = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 12); if (!base) throw new Error('ใส่ชื่อเล่นก่อนนะ');
     let n = base, i = 2; while (r.P.some(p => p.n === n)) n = base + ' ' + i++;
     let c = 0; while (r.P.some(p => p.c === c)) c++; // ตัวการ์ตูนประจำตัว
     const p = { c, id: rid(6), tok: tok || rid(24), n, score: 0, on: true, in: false, gone: false };
-    r.P.push(p); if (!r.host) r.host = p.id; bump(r); return p;
+    r.P.push(p); if (!P(r, r.host)) r.host = p.id; bump(r); return p;
   }
   function passHost(r) { const h = P(r, r.host); if (h && h.on && !h.gone) return; const q = r.P.find(p => p.on && !p.gone); if (q && q.id !== r.host) { r.host = q.id; bump(r); } }
   function setOn(r, id, on) { const p = P(r, id); if (p && p.on !== on) { p.on = on; bump(r); } }
@@ -44,7 +44,8 @@
   const isIn = (r, id) => r.g && r.g.ids.includes(id);
 
   function start(r) {
-    const ps = r.P.filter(p => p.on && !p.gone), n = ps.length, G = GAMES[r.game];
+    r.P = r.P.filter(p => !p.gone);
+    const ps = r.P.filter(p => p.on), n = ps.length, G = GAMES[r.game];
     if (n < G.min) throw new Error(`เกมนี้ต้องมีอย่างน้อย ${G.min} คน`);
     r.P.forEach(p => p.in = ps.includes(p));
     const ids = shuf(ps.map(p => p.id)), g = r.g = { ids, role: {}, dead: [], votes: {}, i: 0, re: false };
@@ -63,7 +64,7 @@
   /* ใครบ้างที่ต้องกดในช่วงนี้ */
   function need(r) {
     const g = r.g; if (!g) return [];
-    const a = { reveal: () => g.ids, turn: () => [g.ids[g.i]], talk: () => live(r), vote: () => live(r), night: () => live(r), ask: () => [g.ans], guess: () => g.ids.filter(i => g.role[i] === 'spy') }[r.ph];
+    const a = { reveal: () => g.ids, turn: () => [g.ids[g.i]], talk: () => live(r), vote: () => live(r), night: () => live(r), ask: () => [g.ans], guess: () => g.ids.filter(i => g.role[i] === 'spy'), king: () => [g.king] }[r.ph];
     return a ? a().filter(id => !P(r, id) ? false : !P(r, id).gone) : [];
   }
   function check(r) { const n = need(r), d = n.filter(i => r.done[i]).length; if (r.ph === 'talk' ? d > n.length / 2 || !n.length : d >= n.length) next(r); }
@@ -78,6 +79,7 @@
       case 'guess': return finish(r, g.ids.filter(i => g.role[i] !== 'spy'), 'town');
       case 'night': return dawn(r);
       case 'dayend': return night(r);
+      case 'king': return phase(r, 'result');
     }
   }
   function vote(r, cand) { r.g.cand = cand.filter(i => i !== r.g.ans); r.g.votes = {}; phase(r, 'vote', 90); }
@@ -109,19 +111,30 @@
   }
   function finish(r, ids, side) { r.g.win = ids; r.g.side = side; ids.forEach(i => { const p = P(r, i); if (p) p.score++; }); phase(r, 'result'); }
 
+  /* พระราชา: สุ่มจากคนที่ชนะตานี้ ใครเป็นมาน้อยสุดได้ก่อน จะได้ไม่ซ้ำคนเดิม */
+  const heirs = r => r.kingOn && r.g && !r.g.king ? r.g.win.filter(i => P(r, i) && !P(r, i).gone) : [];
+  function crown(r) {
+    const h = heirs(r); if (!h.length) return;
+    const c = h.length > 1 ? h.filter(i => i !== r.lastKing) : h; // ไม่ให้คนเดิมสองตาติด
+    const low = Math.min(...c.map(i => r.kings[i] || 0)), k = shuf(c.filter(i => (r.kings[i] || 0) === low))[0];
+    r.kings[k] = (r.kings[k] || 0) + 1; r.g.pool = h; r.g.king = r.lastKing = k; phase(r, 'king');
+  }
+
   function act(r, id, a) {
     const p = P(r, id), g = r.g, host = id === r.host; if (!p || !a) return;
     const must = need(r).includes(id) && !r.done[id], done = () => { r.done[id] = 1; bump(r); check(r); };
     switch (a.t) {
       case 'game': if (host && (r.ph === 'lobby' || r.ph === 'result') && GAMES[a.v]) { r.game = a.v; r.ph = 'lobby'; r.g = null; bump(r); } return;
       case 'start': if (host && (r.ph === 'lobby' || r.ph === 'result')) start(r); return;
+      case 'king': if (host && r.ph === 'result') crown(r); return;
+      case 'kingOn': if (host) { r.kingOn = !r.kingOn; bump(r); } return;
       case 'lobby': if (host) { r.ph = 'lobby'; r.g = null; r.end = 0; bump(r); } return;
       case 'kick': if (host && a.v !== id && r.ph === 'lobby') { r.P = r.P.filter(x => x.id !== a.v); bump(r); } return;
       case 'force': if (host && g && r.ph !== 'result' && a.n === r.turnNo) next(r); return;
       case 'leave': p.gone = true; p.on = false; if (!g || r.ph === 'lobby' || r.ph === 'result' || !isIn(r, id)) r.P = r.P.filter(x => x !== p); bump(r); passHost(r); if (g && r.ph !== 'result' && r.ph !== 'lobby') { if (!r.P.some(x => x.in && !x.gone)) { r.ph = 'lobby'; r.g = null; } else check(r); } return;
     }
     if (!must || a.n !== r.turnNo) return; // กันกดซ้ำหรือกดค้างจากหน้าก่อน
-    if (a.t === 'ok' && ['reveal', 'turn', 'talk'].includes(r.ph)) return done();
+    if (a.t === 'ok' && ['reveal', 'turn', 'talk', 'king'].includes(r.ph)) return done();
     if (a.t === 'vote' && r.ph === 'vote' && g.cand.includes(a.v) && a.v !== id) { g.votes[id] = a.v; return done(); }
     if (r.ph === 'ask') { if (a.t === 'solved') { g.re = false; g.solved = true; return vote(r, live(r)); } if (a.t === 'giveup') return finish(r, [], 'none'); }
     if (r.ph === 'guess' && a.t === 'guess' && g.list.includes(a.v)) { g.said = a.v; return a.v === g.place ? finish(r, [id], 'bad') : next(r); }
@@ -156,10 +169,14 @@
     const o = { v: r.v, code: r.code, game: r.game, ph: r.ph, no: r.turnNo || 0, left: r.end ? Math.max(0, r.end - Date.now()) : null, min: GAMES[r.game].min,
       me: { id, n: me.n, c: me.c, host: id === r.host, in: inn, dead: !!g && g.dead.includes(id), score: me.score }, host: P(r, r.host) ? P(r, r.host).n : '',
       P: r.P.filter(p => !p.gone).map(p => ({ id: p.id, n: p.n, c: p.c, s: p.score, on: p.on, h: p.id === r.host, dead: !!g && g.dead.includes(p.id) })), todo: null };
+    o.kingOn = r.kingOn;
     if (!g) return o;
+    if (g.king) o.king = pub(g.king);
+    if (r.ph === 'king') o.pool = g.pool.map(pub);
+    if (r.ph === 'result') o.heirs = heirs(r).length;
     o.nd = nd.length; o.dn = nd.filter(i => r.done[i]).length;
     if (r.ph !== 'night') o.wait = nd.filter(i => !r.done[i]).map(pub);
-    if (inn && r.ph !== 'result') o.mine = secret(r, id);
+    if (inn && r.ph !== 'result' && r.ph !== 'king') o.mine = secret(r, id);
     const must = nd.includes(id) && !r.done[id];
     if (r.ph === 'turn') { const a = g.ids, i = g.i; o.cur = pub(a[i]); o.nx = a[i + 1] ? pub(a[i + 1]) : null; if (r.game === 'spy') o.to = pub(a[(i + 1) % a.length]); o.pos = [i + 1, a.length]; }
     if (r.ph === 'ask') { const t = 240 - o.left / 1000; o.ans = pub(g.ans); o.hint = [t >= 60 ? g.cat : null, t >= 120 ? g.word[0] : null]; }
@@ -192,7 +209,7 @@
   function bot(v) {
     const n = v.no, any = a => a[rnd(a.length)];
     switch (v.todo) {
-      case 'reveal': case 'turn': case 'talk': case 'night-vil': case 'night-saw': return { t: 'ok', n };
+      case 'reveal': case 'turn': case 'talk': case 'king': case 'night-vil': case 'night-saw': return { t: 'ok', n };
       case 'vote': return { t: 'vote', v: any(v.cand).id, n };
       case 'ask': return { t: 'solved', n };
       case 'guess': return { t: 'guess', v: any(v.list), n };
