@@ -13,6 +13,8 @@
     duck: { n: 'ใครเนียน', min: 4, steps: ['ดูคำ', 'ใบ้คำ', 'คุยกัน', 'โหวต'] },
   };
   const MAX = 20;
+  const ROUNDS = { duck: 2, spy: 2 }; // พูดคนละกี่รอบ
+  const TIMES = [2, 3, 4, 5, 7, 10]; // เวลาถามของเกมคนรู้คำ (นาที) ให้หัวห้องเลือก
 
   /* ---------- คลังโจทย์ เพิ่มหรือแก้ได้เลย ---------- */
   const PAIRS = 'หมูกระทะ/ชาบู|ชานมไข่มุก/กาแฟเย็น|ส้มตำ/ยำวุ้นเส้น|ข้าวมันไก่/ข้าวขาหมู|ผัดไทย/ผัดซีอิ๊ว|ทะเล/น้ำตก|รถไฟฟ้า/รถเมล์|มอเตอร์ไซค์/จักรยาน|หมา/แมว|วันเกิด/วันปีใหม่|งานแต่ง/งานบวช|คาราโอเกะ/คอนเสิร์ต|โรงหนัง/โรงละคร|ฟุตบอล/บาสเกตบอล|แบดมินตัน/ปิงปอง|หมอนข้าง/ตุ๊กตา|แชมพู/สบู่|แปรงสีฟัน/หวี|ร่ม/เสื้อกันฝน|ทุเรียน/ขนุน|แตงโม/มะพร้าว|กล้วย/มะม่วง|ไอติม/น้ำแข็งไส|โดนัท/เค้ก|พิซซ่า/แฮมเบอร์เกอร์|ร้านสะดวกซื้อ/ตลาดนัด|ครู/โค้ช|หมอ/พยาบาล|ตำรวจ/ทหาร|แฟนเก่า/เพื่อนสนิท|หัวหน้า/แม่|ลอตเตอรี่/บิงโก|ผี/ซอมบี้|ยุง/แมลงสาบ|จิ้งจก/ตุ๊กแก|ช้าง/ฮิปโป|สงกรานต์/ลอยกระทง|รองเท้าแตะ/รองเท้าผ้าใบ|กางเกงยีนส์/กางเกงวอร์ม|แว่นตา/หมวก|นาฬิกาข้อมือ/แหวน|พัดลม/แอร์|ตู้เย็น/กระติกน้ำแข็ง|ไมโครเวฟ/หม้อทอดไร้น้ำมัน|บะหมี่กึ่งสำเร็จรูป/โจ๊ก|เซลฟี่/รูปติดบัตร|นวดไทย/ตัดผม|ฟิตเนส/โยคะ|แคมป์ปิ้ง/ปิกนิก|เครื่องบิน/เรือสำราญ'.split('|').map(s => s.split('/'));
@@ -27,7 +29,7 @@
   const P = (r, id) => r.P.find(p => p.id === id);
   const bump = r => { r.v++; r.touched = Date.now(); };
 
-  function newRoom(code, game) { return { code, game, ph: 'lobby', v: 1, P: [], host: null, deck: {}, end: 0, turnUp: {}, kingOn: true, kings: {}, done: {}, g: null, touched: Date.now() }; }
+  function newRoom(code, game) { return { code, game, ph: 'lobby', v: 1, P: [], host: null, deck: {}, end: 0, turnUp: {}, kingOn: true, askMin: 4, kings: {}, done: {}, g: null, touched: Date.now() }; }
   function join(r, name, tok) {
     if (r.P.length >= MAX) throw new Error('ห้องเต็มแล้ว (20 คน)');
     let base = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 12); if (!base) throw new Error('ใส่ชื่อเล่นก่อนนะ');
@@ -48,10 +50,10 @@
     const ps = r.P.filter(p => p.on), n = ps.length, G = GAMES[r.game];
     if (n < G.min) throw new Error(`เกมนี้ต้องมีอย่างน้อย ${G.min} คน`);
     r.P.forEach(p => p.in = ps.includes(p));
-    const ids = shuf(ps.map(p => p.id)), g = r.g = { ids, role: {}, dead: [], votes: {}, i: 0, re: false };
+    const ids = shuf(ps.map(p => p.id)), g = r.g = { ids, role: {}, dead: [], votes: {}, i: 0, rounds: ROUNDS[r.game] || 1, re: false };
     const rest = shuf([...ids]), give = (role, k) => { for (let i = 0; i < k; i++) g.role[rest.pop()] = role; };
     if (r.game === 'duck') { const d = draw(r, 'duck', PAIRS); g.w = rnd(2) ? d : [d[1], d[0]]; give('odd', n <= 6 ? 1 : n <= 12 ? 2 : 3); give('main', rest.length); }
-    if (r.game === 'spy') { g.place = draw(r, 'spy', PLACES); g.list = shuf([g.place, ...shuf(PLACES.filter(x => x !== g.place)).slice(0, 15)]); g.mis = {}; const m = shuf([...MISSIONS]); ids.forEach((id, i) => g.mis[id] = m[i % m.length]); give('spy', 1); give('local', rest.length); }
+    if (r.game === 'spy') { g.place = draw(r, 'spy', PLACES); g.list = shuf([g.place, ...shuf(PLACES.filter(x => x !== g.place)).slice(0, 15)]); g.mis = {}; const m = shuf([...MISSIONS]); ids.forEach((id, i) => g.mis[id] = [m[i % m.length], m[(i + 7) % m.length]]); give('spy', 1); give('local', rest.length); }
     if (r.game === 'word') {
       [g.cat, g.word] = draw(r, 'word', WORDS);
       rest.sort((a, b) => (r.turnUp[b] || 0) - (r.turnUp[a] || 0)); g.ans = rest[rest.length - 1]; r.turnUp[g.ans] = (r.turnUp[g.ans] || 0) + 1; give('ans', 1); shuf(rest);
@@ -64,15 +66,15 @@
   /* ใครบ้างที่ต้องกดในช่วงนี้ */
   function need(r) {
     const g = r.g; if (!g) return [];
-    const a = { reveal: () => g.ids, turn: () => [g.ids[g.i]], talk: () => live(r), vote: () => live(r), night: () => live(r), ask: () => [g.ans], guess: () => g.ids.filter(i => g.role[i] === 'spy'), king: () => [g.king] }[r.ph];
+    const a = { reveal: () => g.ids, turn: () => [g.ids[g.i % g.ids.length]], talk: () => live(r), vote: () => live(r), night: () => live(r), ask: () => [g.ans], guess: () => g.ids.filter(i => g.role[i] === 'spy'), king: () => [g.king] }[r.ph];
     return a ? a().filter(id => !P(r, id) ? false : !P(r, id).gone) : [];
   }
   function check(r) { const n = need(r), d = n.filter(i => r.done[i]).length; if (r.ph === 'talk' ? d > n.length / 2 || !n.length : d >= n.length) next(r); }
   function next(r) {
     const g = r.g;
     switch (r.ph) {
-      case 'reveal': return r.game === 'wolf' ? night(r) : r.game === 'word' ? phase(r, 'ask', 240) : phase(r, 'turn');
-      case 'turn': if (++g.i >= g.ids.length) return phase(r, 'talk', r.game === 'spy' ? 180 : 120); if (P(r, g.ids[g.i]).gone) return next(r); return phase(r, 'turn');
+      case 'reveal': return r.game === 'wolf' ? night(r) : r.game === 'word' ? phase(r, 'ask', r.askMin * 60) : phase(r, 'turn');
+      case 'turn': if (++g.i >= g.ids.length * g.rounds) return phase(r, 'talk', r.game === 'spy' ? 180 : 120); if (P(r, g.ids[g.i % g.ids.length]).gone) return next(r); return phase(r, 'turn');
       case 'talk': g.re = false; return vote(r, live(r));
       case 'vote': return tally(r);
       case 'ask': return finish(r, [], 'none');
@@ -127,6 +129,7 @@
       case 'game': if (host && (r.ph === 'lobby' || r.ph === 'result') && GAMES[a.v]) { r.game = a.v; r.ph = 'lobby'; r.g = null; bump(r); } return;
       case 'start': if (host && (r.ph === 'lobby' || r.ph === 'result')) start(r); return;
       case 'king': if (host && r.ph === 'result') crown(r); return;
+      case 'time': if (host && TIMES.includes(a.v)) { r.askMin = a.v; bump(r); } return; // มีผลตาถัดไป
       case 'kingOn': if (host) { r.kingOn = !r.kingOn; bump(r); } return;
       case 'lobby': if (host) { r.ph = 'lobby'; r.g = null; r.end = 0; bump(r); } return;
       case 'kick': if (host && a.v !== id && r.ph === 'lobby') { r.P = r.P.filter(x => x.id !== a.v); bump(r); } return;
@@ -147,14 +150,14 @@
     }
   }
   function tick(r, now) {
-    if (r.ph === 'ask' && r.end) { const t = 240 - (r.end - now) / 1000, h = (t >= 60) + (t >= 120); if (h !== (r.g.hl || 0)) { r.g.hl = h; bump(r); } }
+    if (r.ph === 'ask' && r.end) { const t = 1 - (r.end - now) / 1000 / r.dur, h = (t >= .25) + (t >= .5); if (h !== (r.g.hl || 0)) { r.g.hl = h; bump(r); } }
     if (r.end && now >= r.end) { r.end = 0; if (r.ph === 'talk' || r.ph === 'vote' || r.ph === 'ask' || r.ph === 'guess' || r.ph === 'night' || r.ph === 'dayend') next(r); } }
 
   const ROLE = { wolf: 'หมาป่า', doc: 'หมอ', seer: 'นักพยากรณ์', vil: 'ชาวบ้าน' };
   function secret(r, id) {
     const g = r.g, k = g.role[id], nm = i => P(r, i) ? P(r, i).n : '?'; if (!k) return null;
     if (r.game === 'duck') return { h: 'คำของคุณ', b: g.w[k === 'odd' ? 1 : 0], s: 'คนอื่นอาจได้คำไม่เหมือนคุณ ใบ้กลาง ๆ ไว้ก่อน' };
-    if (r.game === 'spy') return k === 'spy' ? { h: 'คุณคือ', b: 'สายลับ', s: 'คุณไม่รู้สถานที่ ฟังเพื่อนแล้วตอบให้เนียน', list: g.list, lh: 'สถานที่ที่เป็นไปได้', m: g.mis[id] } : { h: 'ทุกคนอยู่ที่', b: g.place, s: 'ห้ามพูดชื่อนี้ มีสายลับ 1 คนที่ไม่รู้', m: g.mis[id] };
+    if (r.game === 'spy') return k === 'spy' ? { h: 'คุณคือ', b: 'สายลับ', s: 'คุณไม่รู้สถานที่ ฟังเพื่อนแล้วตอบให้เนียน', list: g.list, lh: 'สถานที่ที่เป็นไปได้', m: g.mis[id][Math.min(Math.floor(g.i / g.ids.length), 1)] } : { h: 'ทุกคนอยู่ที่', b: g.place, s: 'ห้ามพูดชื่อนี้ มีสายลับ 1 คนที่ไม่รู้', m: g.mis[id][Math.min(Math.floor(g.i / g.ids.length), 1)] };
     if (r.game === 'word') return k === 'ans' ? { h: 'คุณคือคนตอบ คำลับคือ', b: g.word, s: 'ตอบได้แค่ ใช่ / ไม่ใช่ / ไม่แน่ใจ' } : k === 'lead' ? { h: 'คุณคือมือชง คำลับคือ', b: g.word, s: 'ถามนำให้เพื่อนเดาถูก แต่อย่าให้จับได้ว่าคุณรู้' } : { h: 'คุณคือ', b: 'นักทาย', s: 'ช่วยกันถามจนเดาคำลับได้ แล้วจับมือชงที่แอบรู้คำ' };
     const S = { wolf: 'กลางคืนเลือกเหยื่อ กลางวันทำตัวเป็นชาวบ้าน', doc: 'กลางคืนเลือกช่วยได้ 1 คน', seer: 'กลางคืนส่องได้ 1 คนว่าเป็นหมาป่าไหม', vil: 'กลางคืนแค่กดเข้านอน กลางวันช่วยจับหมาป่า' }[k];
     const o = { h: 'คุณคือ', b: ROLE[k], s: S, k };
@@ -169,7 +172,7 @@
     const o = { v: r.v, code: r.code, game: r.game, ph: r.ph, no: r.turnNo || 0, left: r.end ? Math.max(0, r.end - Date.now()) : null, min: GAMES[r.game].min,
       me: { id, n: me.n, c: me.c, host: id === r.host, in: inn, dead: !!g && g.dead.includes(id), score: me.score }, host: P(r, r.host) ? P(r, r.host).n : '',
       P: r.P.filter(p => !p.gone).map(p => ({ id: p.id, n: p.n, c: p.c, s: p.score, on: p.on, h: p.id === r.host, dead: !!g && g.dead.includes(p.id) })), todo: null };
-    o.kingOn = r.kingOn;
+    o.kingOn = r.kingOn; o.askMin = r.askMin; o.times = TIMES;
     if (!g) return o;
     if (g.king) o.king = pub(g.king);
     if (r.ph === 'king') o.pool = g.pool.map(pub);
@@ -178,8 +181,13 @@
     if (r.ph !== 'night') o.wait = nd.filter(i => !r.done[i]).map(pub);
     if (inn && r.ph !== 'result' && r.ph !== 'king') o.mine = secret(r, id);
     const must = nd.includes(id) && !r.done[id];
-    if (r.ph === 'turn') { const a = g.ids, i = g.i; o.cur = pub(a[i]); o.nx = a[i + 1] ? pub(a[i + 1]) : null; if (r.game === 'spy') o.to = pub(a[(i + 1) % a.length]); o.pos = [i + 1, a.length]; }
-    if (r.ph === 'ask') { const t = 240 - o.left / 1000; o.ans = pub(g.ans); o.hint = [t >= 60 ? g.cat : null, t >= 120 ? g.word[0] : null]; }
+    if (r.ph === 'turn') {
+      const a = g.ids, L = a.length, i = g.i % L, rd = Math.floor(g.i / L) + 1, here = x => P(r, x) && !P(r, x).gone;
+      let x = g.i + 1; while (x < L * g.rounds && !here(a[x % L])) x++;
+      o.cur = pub(a[i]); o.nx = x < L * g.rounds ? pub(a[x % L]) : null; o.rd = [rd, g.rounds]; o.pos = [i + 1, L];
+      if (r.game === 'spy') { let t = i + rd; while (t < i + 2 * L && (t % L === i || !here(a[t % L]))) t++; o.to = pub(a[t % L]); } // รอบ 2 ได้ถามคนใหม่
+    }
+    if (r.ph === 'ask') { const t = 1 - o.left / 1000 / r.dur; o.ans = pub(g.ans); o.hint = [t >= .25 ? g.cat : null, t >= .5 ? g.word[0] : null]; }
     if (r.ph === 'talk' && r.game === 'wolf') { o.bit = g.bit ? pub(g.bit) : null; o.day = g.day; }
     if (r.ph === 'vote') { o.cand = g.cand.filter(i => i !== id).map(pub); o.re = g.re; }
     if (r.ph === 'dayend') { o.out = g.out ? pub(g.out) : null; o.outWolf = g.role[g.out] === 'wolf'; }
