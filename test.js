@@ -3,6 +3,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('./engine.js');
 
+function enableParty(t){
+ t.r.finished=true; // fixture for the next game after a completed round
+ t.host('party',true);
+}
 function table(game, n=12) {
   const r=E.newRoom('1234',game);
   for(let i=1;i<=n;i++) E.join(r,'ผู้เล่น '+i);
@@ -49,7 +53,7 @@ test('12 players keep their own totals across all games and king, even after a r
   assert.equal(view(lead).me.score,0);
   assert.equal(view().completed,1);
   const scores=r.P.map(p=>p.score);
-  host('king'); assert.equal(r.ph,'king');
+  host('party',true);host('king'); assert.equal(r.ph,'king');
   act(r.g.king,'ok');assert.equal(r.ph,'result');
   act(ans,'solved');host('force');E.tick(r,Date.now()+200000);
   assert.deepEqual(r.P.map(p=>p.score),scores);
@@ -185,7 +189,7 @@ test('time bomb: only the holder can pass, the fuse stays secret, and survivors 
   }
   assert.equal(r.ph,'result');
   for(const p of r.P){const hit=!!r.g.hits[p.id];assert.equal(p.score,hit?0:3);assert.equal(p.byGame.bomb,p.score);assert.equal(view(p.id).win,!hit)}
-  host('king');assert.equal(r.ph,'king');assert(!r.g.hits[r.g.king]);
+  host('party',true);host('king');assert.equal(r.ph,'king');assert(!r.g.hits[r.g.king]);
 });
 
 const settle=(r,limit=4000)=>{let i=0;while(r.ph!=='result'&&r.ph!=='lobby'){assert(++i<limit,'stuck in '+r.ph);let moved=false;
@@ -240,7 +244,7 @@ test('fun mode never hands out sips; only the host switches mode',()=>{
 });
 
 test('drinking mode: partners share one opportunity each, cap of 3, pass becomes a mission, shield blocks',()=>{
-  const {r,act,host,view}=table('bomb',6);host('mode','bar');host('start');
+  const {r,act,host,view}=table('bomb',6);enableParty({r,host});host('mode','bar');host('start');
   assert.equal(r.ph,'pair');assert.equal(view().pair.length,2);E.tick(r,r.end);assert.equal(r.ph,'arm');
   const [x,y]=r.pair,z=r.g.ids.find(i=>!r.pair.includes(i));
   const boom=id=>{while(r.ph!=='bomb')E.tick(r,r.end);r.g.hold=id;E.tick(r,r.end);assert.equal(r.ph,'boom')};
@@ -253,18 +257,18 @@ test('drinking mode: partners share one opportunity each, cap of 3, pass becomes
   act(y,'drank',evt);assert.equal(view().tick.length,1);
   boom(z);assert.equal(hits(r,z),1);assert.equal(hits(r,x),1);
   r.P.find(p=>p.id===z).shield=1;boom(z);assert.equal(hits(r,z),1);assert.equal(view().tick[0].kind,'shield');assert.equal(r.P.find(p=>p.id===z).shield,0);
-  const t=table('taboo',4);t.host('mode','bar');t.host('start');E.tick(t.r,t.r.end);const g=t.r.g,[a]=t.r.pair,o=g.ids.find(i=>!t.r.pair.includes(i));
+  const t=table('taboo',4);enableParty(t);t.host('mode','bar');t.host('start');E.tick(t.r,t.r.end);const g=t.r.g,[a]=t.r.pair,o=g.ids.find(i=>!t.r.pair.includes(i));
   for(let i=0;i<6;i++)t.act(o,'catch',{id:a,k:g.k[a]});
   assert.equal(g.hits[a],6);assert(t.r.pair.every(i=>hits(t.r,i)===3));
   t.act(o,'uncatch');assert.equal(g.hits[a],5);
 });
 
 test('drinking mode is fair: pairs rotate and no one passes the cap in any game',()=>{
-  const {r,host}=table('bomb',6);host('mode','bar');
+  const {r,host}=table('bomb',6);enableParty({r,host});host('mode','bar');
   for(let i=0;i<6;i++){host('start');if(r.ph==='card')host('start');assert.equal(r.ph,'pair');host('lobby')}
   assert(r.P.every(p=>r.pairs[p.id]===2));
   for(const game of ['duck','spy','word','wolf','bomb','dice','taboo','poker'])for(let k=0;k<25;k++){
-    const t=table(game,8);t.host('mode','bar');let seen=0;
+    const t=table(game,8);enableParty(t);t.host('mode','bar');let seen=0;
     for(let n=0;n<4;n++){t.host('start');if(t.r.ph==='card')t.host('start');
       E.tick(t.r,t.r.end);settle(t.r);if(t.r.ph==='lobby')break;
       for(const id of t.r.g.ids){const c=hits(t.r,id);assert(c<=3);seen+=c}
@@ -273,19 +277,19 @@ test('drinking mode is fair: pairs rotate and no one passes the cap in any game'
 });
 
 test('wolf: a ticket never reveals who the wolves are',()=>{
-  const {r,role,host,discuss,vote,act}=table('wolf',12);host('mode','bar');host('start');E.tick(r,r.end);
+  const {r,role,host,discuss,vote,act}=table('wolf',12);enableParty({r,host});host('mode','bar');host('start');E.tick(r,r.end);
   for(const id of r.g.ids)act(id,'ok');const v=role('vil')[0];host('force');discuss();vote(v);
   if(r.ph==='dayend'){const voters=Object.keys(r.g.votes).filter(i=>r.g.votes[i]===v),own=r.g.tick.filter(t=>t.why.includes('โหวตชาวบ้านออก')).map(t=>t.id);
     assert.deepEqual(own.sort(),voters.sort());assert(role('wolf').some(w=>own.includes(w)))}
 });
 
-test('surprise card after every third finished game, and a shield for two wins in a row skips a mission',()=>{
+test('no automatic card after three games, and a shield for two wins in a row skips a mission',()=>{
   const {r,host,act,view}=table('bomb',4);
-  for(let n=1;n<=6;n++){host('start');if(n===4){assert.equal(r.ph,'card');assert(view(r.P[1].id).card.who);act(r.P[1].id,'start');assert.equal(r.ph,'card');host('start')}
+  enableParty({r,host});for(let n=1;n<=6;n++){host('start');
     assert.equal(r.ph,'arm',String(n));const lose=r.P[3].id;
     while(r.ph!=='result'){while(r.ph!=='bomb'&&r.ph!=='result')E.tick(r,r.end);if(r.ph==='bomb'){r.g.hold=lose;E.tick(r,r.end);while(r.ph==='boom')E.tick(r,r.end)}}
     assert.equal(r.P.filter(p=>p.shield).length,n<2?0:n===2?1:Math.min(3,n-1));assert(!r.P[3].shield)}
-  host('king');const s=r.P.find(p=>p.shield&&p.id!==r.g.king).id;
+  host('party',true);host('king');const s=r.P.find(p=>p.shield&&p.id!==r.g.king).id;
   act(r.g.king,'shield');assert.equal(view().safe,undefined);act(s,'shield');act(s,'shield');
   assert.equal(view().safe.length,1);assert.equal(r.P.find(p=>p.id===s).shield,0);
 });
@@ -310,7 +314,7 @@ test('small games finish for every table size, survive people leaving, and retur
     if(k%3===1){const q=t.r.P[k%n];E.act(t.r,q.id,{t:'leave'});if(n===2){assert.equal(t.r.ph,'lobby');continue}}
     if(k%3===2)E.setOn(t.r,t.r.P[n-1].id,false);
     settle(t.r);for(const p of t.r.P)E.view(t.r,p.id);
-    if(t.r.ph==='result'&&t.r.g.win.length){t.host('king');assert.equal(t.r.ph,'king');assert(t.r.g.win.includes(t.r.g.king));t.r.P.forEach(p=>E.view(t.r,p.id))}
+    if(t.r.ph==='result'&&t.r.g.win.length){t.host('party',true);t.host('king');assert.equal(t.r.ph,'king');assert(t.r.g.win.includes(t.r.g.king));t.r.P.forEach(p=>E.view(t.r,p.id))}
   }
   const t=table('bomb',2);t.host('start');const [a,b]=t.r.g.ids;
   for(let i=0;i<3;i++){E.tick(t.r,t.r.end);if(t.r.g.hold!==(i?a:b))t.act(t.r.g.hold,'ok');E.tick(t.r,t.r.end);E.tick(t.r,t.r.end)}
@@ -320,7 +324,7 @@ test('small games finish for every table size, survive people leaving, and retur
 test('wrong vote plus loss and partners produce one optional shot each, even with a shield',()=>{
   for(const shield of [false,true]){
     const {r,act,host,view,role,discuss}=table('duck',12);
-    host('mode','bar');host('start');E.tick(r,r.end);
+    enableParty({r,host});host('mode','bar');host('start');E.tick(r,r.end);
     for(const i of r.g.ids)act(i,'ok');
     discuss();
     const [a,b,wrong]=role('main');
@@ -349,7 +353,7 @@ test('wrong vote plus loss and partners produce one optional shot each, even wit
 
 test('rapid repeated taboo calls cannot queue drinks or close a new task with an old response',()=>{
   const {r,act,host,view}=table('taboo',4);
-  host('mode','bar');host('start');E.tick(r,r.end);
+  enableParty({r,host});host('mode','bar');host('start');E.tick(r,r.end);
   const [x,y]=r.pair,by=r.g.ids.find(id=>!r.pair.includes(id));
   const ticket=id=>view(id).tick?.find(t=>t.id===id);
   act(y,'dry',true);
@@ -370,8 +374,7 @@ test('rapid repeated taboo calls cannot queue drinks or close a new task with an
 test('poll votes stay private until reveal, reconnect, skip and ties never change scores or shields',()=>{
   const {r,act,host,view}=table('wolf',4);
   const [a,b,c,d]=r.P.map(p=>p.id);
-  host('warmup');assert.equal(r.ph,'lobby');
-  host('mode','bar');act(b,'warmup');assert.equal(r.ph,'lobby');
+  act(b,'warmup');assert.equal(r.ph,'lobby');
   host('warmup');assert.equal(r.ph,'card');
   const first=r.turnNo;
   assert(view().card.poll&&view().card.warmup);
@@ -395,20 +398,25 @@ test('poll votes stay private until reveal, reconnect, skip and ties never chang
   assert.deepEqual(view().card.teams.map(a=>a.length),[0,0]);
 });
 
-test('bar surprise is a social poll, never a second drinking prompt',()=>{
-  const {r,host,view}=table('word',12);
-  r.completed=3;host('mode','bar');host('start');
-  assert.equal(r.ph,'card');assert(view().card.poll&&!view().card.warmup);
-  assert(!view().tick);assert.equal(view().card.what,undefined);
-  E.tick(r,r.end);host('start');assert.equal(r.ph,'pair');E.tick(r,r.end);
-  assert.equal(r.ph,'reveal');assert.equal(r.completed,3);
-  assert(!r.g.tick.length);assert.equal(r.cardAt,3);
+test('party extras require one finished game, manual host action and never alter points',()=>{
+ const {r,host,act,view}=table('taboo',4);
+ host('party',true);host('mode','bar');assert(!view().party);assert.equal(r.mode,'fun');
+ host('start');const [a,b]=r.g.ids;act(a,'catch',{id:b,k:0});
+ E.tick(r,r.end);assert.equal(r.ph,'result');assert.equal(view().heirs,0);
+ const points=r.P.map(p=>p.score),guest=r.P[1].id;
+ host('reward');act(guest,'party',true);assert(!view().party);assert(!view().reward);
+ host('party',true);act(guest,'reward');assert(!view().reward);
+ host('reward');const reward=view().reward;assert(reward.what&&reward.who);
+ host('reward');assert.deepEqual(view(guest).reward,reward);assert.deepEqual(r.P.map(p=>p.score),points);
+ host('lobby');host('mode','bar');r.completed=3;host('start');assert.equal(r.ph,'pair');
+ host('lobby');host('party',false);assert.equal(r.mode,'fun');assert(!view().party);
+ host('start');assert.equal(r.ph,'chat');assert(!view().reward);
 });
 
 test('the one-minute guard and the personal preference carry over when games change',()=>{
  const {r,host,act,view}=table('taboo',2);
  const [x,y]=r.P.map(p=>p.id);
- host('mode','bar');host('start');act(y,'catch',{id:x,k:0});
+ enableParty({r,host});host('mode','bar');host('start');act(y,'catch',{id:x,k:0});
  assert.equal(view(x).tick[0].k,1);
  act(y,'dry',true);
  host('lobby');host('game','bomb');host('start');
@@ -424,7 +432,7 @@ test('the one-minute guard and the personal preference carry over when games cha
 
 test('the 32 warm-up questions do not repeat and stale controls cannot interrupt the next one',()=>{
  const {r,host,act,view}=table('dice',2);
- host('mode','bar');host('warmup');const seen=new Set();
+ enableParty({r,host});host('mode','bar');host('warmup');const seen=new Set();
  for(let i=0;i<32;i++){
    const old=r.turnNo;assert.equal(r.ph,'card');assert.equal(view().card.options.length,2);
    seen.add(view().card.q);host('pickPoll',0);act(r.P[1].id,'pickPoll',0);
@@ -443,10 +451,10 @@ function solo(game){
 
 test('practice keeps the human and bot identities across games, no room code',()=>{
  const t=solo('poker'),ids=()=>t.read().P.map(p=>p.id),roster=ids();
- assert.equal(t.read().code,'');assert.equal(t.read().mode,'bar');assert.equal(roster.length,12);
+ assert.equal(t.read().code,'');assert.equal(t.read().mode,'fun');assert.equal(roster.length,12);
  t.send('game','dice');assert.equal(ids().length,8);t.send('size',12);assert.equal(ids().length,8);
  t.send('game','wolf');assert.deepEqual(ids(),roster);
- t.send('game','taboo');t.send('size',2);t.send('start');t.send('slip');
+ t.send('game','taboo');t.send('size',2);t.send('start');t.send('advance');t.send('party',true);t.send('lobby');t.send('mode','bar');t.send('start');t.send('slip');
  const card=t.read().tick.find(x=>x.id===roster[0]);assert.equal(card.k,1);
  t.send('pass',card.event);assert.equal(t.read().tick[0].kind,'mission');
  t.send('drank',card.event);assert.ok(!t.read().tick);
@@ -466,7 +474,7 @@ test('practice: bots vote privately and the sample deck is independent',()=>{
  t.send('warmup');const now=Date.now();t.step(now);t.step(now+3500);
  assert.equal(t.read().card.count,11);assert.ok(!t.read().card.teams);
  t.send('pickPoll',1);assert.equal(t.read().card.teams.flat().length,12);
- t.send('lobby');t.send('dry',true);t.send('start');t.send('advance');t.send('slip');
+ t.send('lobby');t.send('start');t.send('advance');t.send('party',true);t.send('lobby');t.send('mode','bar');t.send('dry',true);t.send('start');t.send('advance');t.send('slip');
  assert.equal(t.read().tick.find(p=>p.id===t.read().me.id).kind,'mission');
 });
 
@@ -485,5 +493,26 @@ test('bot practice can finish all eight games with a single human',ctx=>{
    time=now+=400;t.step(now);
   }
   assert.equal(t.read().ph,'result',game+' '+t.read().ph);
+ }
+});
+
+test('first practice starts with the human holding the bomb, lesson shortcuts reset size',()=>{
+ const t=solo();assert.equal(t.read().game,'bomb');assert.equal(t.read().P.length,3);
+ t.send('start');assert.equal(t.read().hold.id,t.read().me.id);t.send('lobby');
+ for(const [k,n] of [['duck',4],['spy',6]]){
+  t.send('lesson',k);assert.equal(t.read().P.length,n);
+  t.send('start');t.send('ok');
+  let time=Date.now();
+  for(let i=0;i<80&&t.read().ph!=='talk';i++){
+    if(t.read().todo==='turn')t.send('ok');
+    t.step(time+=2000);
+  }
+  assert.equal(t.read().ph,'talk');const lines=t.read().lines;
+  assert.equal(lines.length,k==='duck'?6:12);
+  if(k==='spy')assert(lines.every(x=>x.reply&&x.text.endsWith('?')));
+  else assert.equal(new Set(lines.map(x=>x.text)).size,6);
+  t.send('ok');t.step(time+=1000);t.step(time+=3000);
+  assert.equal(t.read().ph,'vote');assert.deepEqual(t.read().lines,lines);
+  t.send('lobby');
  }
 });

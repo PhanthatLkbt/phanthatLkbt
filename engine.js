@@ -155,10 +155,9 @@
     ["แกะของขวัญเจออะไรดีกว่า","บัตรกินฟรี","ตั๋วเที่ยวฟรี"],
     ["ตอนมีคนปล่อยมุกแป้ก","หัวเราะช่วยเพื่อน","แกล้งเงียบทั้งวง"]
   ];
-  // การ์ดเซอร์ไพรส์ โผล่ก่อนเริ่มตาใหม่ ทุก 3 ตา
+  // เลือกผู้รับภารกิจเมื่อเจ้าห้องกดแจกมุกหลังเฉลย
   const WHO = 'ใส่เสื้อสีดำ|ใส่แว่น|มาถึงเป็นคนสุดท้าย|แบตมือถือเหลือน้อยที่สุด|ลุกไปห้องน้ำล่าสุด|ผมยาวที่สุด|นั่งทางซ้ายของเจ้าห้อง|นั่งใกล้ประตูที่สุด|ใส่นาฬิกา|บ้านไกลที่สุด|ใส่กางเกงขาสั้น|วันเกิดใกล้จะถึงที่สุด|หัวเราะล่าสุด|แต้มรวมเยอะที่สุดตอนนี้|โสด|มีแฟนแล้ว|ตื่นสายที่สุดวันนี้'.split('|');
-  const DARE = ['ร้องเพลง 1 ท่อน', 'เต้น 10 วินาที', 'เล่ามุกแป้ก 1 มุก', 'ทำหน้าตลกให้เพื่อนถ่ายรูป', 'ชมคนทางขวา 1 อย่าง', 'ทำเสียงสัตว์ 1 ตัว', 'โพสท่าซูเปอร์ฮีโร่'];
-  const SIPCAP = 3, EVERY = 3; // จำนวนการ์ดสูงสุดต่อคนต่อเกม และการ์ดเซอร์ไพรส์ทุกกี่ตา
+  const SIPCAP = 3;
   const HANDS = 5, CHIPS = 10; // ไพ่ใบเดียว: กี่ตา และชิปเริ่มต้น
   const MISSIONS = 'พูดคำว่า “จริง ๆ นะ”|หัวเราะก่อนตอบ|พูดชื่อของกิน 1 อย่าง|ทำหน้าครุ่นคิด 3 วินาทีก่อนตอบ|พูดถึงอากาศ|พูดชื่อเพื่อนในวง 1 คน|ตอบแล้วถอนหายใจ|พูดตัวเลข 1 ตัว|ตอบด้วยเสียงกระซิบ|พูดคำว่า “เมื่อก่อน”|ชมคนที่ถาม|พูดชื่อสี 1 สี|เกาหัวตอนตอบ|พูดถึงแม่|จบประโยคด้วย “ใช่ไหมล่ะ”'.split('|');
 
@@ -184,7 +183,7 @@
   const P = (r, id) => r.P.find(p => p.id === id);
   const bump = r => { r.v++; r.touched = Date.now(); };
 
-  function newRoom(code, game) { return { code, game, ph: 'lobby', turnNo:0, v: 1, P: [], host: null, deck: {}, end: 0, turnUp: {}, mode: 'fun', pair: null, pairs: {}, card: null, cardAt: 0, kingOn: true, askMin: 4, level:'mixed', usedWords:new Set(), completed:0, kings: {}, done: {}, g: null, touched: Date.now() }; }
+  function newRoom(code, game) { return { code, game, ph: 'lobby', turnNo:0, v: 1, P: [], host: null, deck: {}, end: 0, turnUp: {}, mode: 'fun', pair: null, pairs: {}, card: null, finished:false, party:false, askMin: 4, level:'mixed', usedWords:new Set(), completed:0, kings: {}, done: {}, g: null, touched: Date.now() }; }
   function join(r, name, tok) {
     if (r.P.length >= MAX) throw new Error('ห้องเต็มแล้ว (20 คน)');
     let base = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 12); if (!base) throw new Error('ใส่ชื่อเล่นก่อนนะ');
@@ -200,8 +199,7 @@
   const live = r => r.g.ids.filter(id => !r.g.dead.includes(id));
   const isIn = (r, id) => r.g && r.g.ids.includes(id);
 
-  /* ก่อนเริ่มตา: การ์ดเซอร์ไพรส์ -> คู่เวร (วงเหล้า) -> เกม */
-  const due = r => r.completed > 0 && r.completed % EVERY === 0 && r.cardAt !== r.completed;
+  /* ก่อนเริ่มตา: คู่เวร (วงเหล้า) -> เกม */
   function ready(r) {
     const n = r.P.filter(p => p.on && !p.gone).length, G = GAMES[r.game];
     if (n < G.min) throw new Error(`เกมนี้ต้องมีอย่างน้อย ${G.min} คน`);
@@ -241,12 +239,6 @@
   }
   function start(r) {
     const n = ready(r);
-    if (due(r)) {
-      r.cardAt=r.completed;
-      if(r.mode==='bar')return openPoll(r,false);
-      r.card={who:draw(r,'who',WHO),what:draw(r,'dare',DARE)};
-      r.g=null;return phase(r,'card');
-    }
     r.card=null;
     r.pair = null;
     if (r.mode === 'bar' && n >= 4) {
@@ -455,7 +447,7 @@
   function finish(r,ids,side) {
     const g=r.g;
     if(g.win)return;
-    g.win=ids;g.side=side;
+    g.win=ids;g.side=side;r.finished=true;
     if(ids.length){
       r.completed++;
       for(const id of g.ids){
@@ -474,7 +466,7 @@
     }
     if(ids.length){
       for(const id of g.ids){const p=P(r,id);if(p&&!p.gone)p.streak=ids.includes(id)?p.streak+1:0;}
-      const lucky=shuf(ids.filter(id=>{const p=P(r,id);return p&&!p.gone&&p.streak>=2&&!p.shield;}))[0]; // โล่ใหม่ตาละไม่เกิน 1 คน
+      const lucky=r.party&&shuf(ids.filter(id=>{const p=P(r,id);return p&&!p.gone&&p.streak>=2&&!p.shield;}))[0]; // โล่ใหม่ตาละไม่เกิน 1 คน
       if(lucky){P(r,lucky).streak=0;g.lucky=lucky;}
     }
     phase(r,'result');
@@ -487,7 +479,7 @@
   }
 
   /* พระราชา: สุ่มจากคนที่ชนะตานี้ ใครเป็นมาน้อยสุดได้ก่อน จะได้ไม่ซ้ำคนเดิม */
-  const heirs = r => r.kingOn && r.g && !r.g.king ? r.g.win.filter(i => P(r, i) && !P(r, i).gone) : [];
+  const heirs = r => r.party && r.g && !r.g.king ? r.g.win.filter(i => P(r, i) && !P(r, i).gone) : [];
   function crown(r) {
     const h = heirs(r); if (!h.length) return;
     const c = h.length > 1 ? h.filter(i => i !== r.lastKing) : h; // ไม่ให้คนเดิมสองตาติด
@@ -501,13 +493,12 @@
     switch (a.t) {
       case 'game': if (host && (r.ph === 'lobby' || r.ph === 'result') && typeof a.v==='string' && Object.hasOwn(GAMES,a.v)) { r.game = a.v; r.ph = 'lobby'; r.g = null; bump(r); } return;
       case 'start':
-        if(host && (r.ph==='lobby'||r.ph==='result'||(r.ph==='card'&&!r.card?.warmup)) &&
+        if(host && (r.ph==='lobby'||r.ph==='result') &&
            a.n===r.turnNo)start(r);
         return;
       case 'warmup':
-        if(host&&r.ph==='lobby'&&r.mode==='bar'&&a.n===r.turnNo){
+        if(host&&r.ph==='lobby'&&a.n===r.turnNo){
           if(r.P.filter(x=>x.on&&!x.gone).length<2)throw new Error('รอเพื่อนอีกคนก่อนนะ');
-          if(due(r))r.cardAt=r.completed;
           openPoll(r,true);
         }
         return;
@@ -527,15 +518,26 @@
           bump(r);
         }
         return;
-      case 'mode': if (host && r.ph === 'lobby' && (a.v === 'fun' || a.v === 'bar')) { r.mode = a.v; r.pair = null; bump(r); } return;
+      case 'mode': if (host && r.party && r.ph === 'lobby' && (a.v === 'fun' || a.v === 'bar')) { r.mode = a.v; r.pair = null; bump(r); } return;
       case 'drank': case 'pass': return ticketAction(r,id,a);
       case 'shield': if (g && r.ph === 'king' && p.shield && id !== g.king && isIn(r, id)) { p.shield = 0; g.safe.push(id); bump(r); } return;
       case 'catch': if (g && r.ph === 'chat' && a.v) caught(r, id, a.v.id, a.v.k); return;
       case 'uncatch': if (g && r.ph === 'chat') uncaught(r, id); return;
-      case 'king': if (host && r.ph === 'result') crown(r); return;
+      case 'king': if (host && r.ph === 'result' && a.n===r.turnNo) crown(r); return;
       case 'level': if(host && r.ph==='lobby' && r.game==='word' && Object.hasOwn(LEVELS,a.v) && typeof a.v==='string'){r.level=a.v;bump(r);} return;
       case 'time': if (host && r.ph==='lobby' && (r.game==='word' || r.game==='taboo') && TIMES.includes(a.v)) { r.askMin = a.v; bump(r); } return; // มีผลตาถัดไป
-      case 'kingOn': if (host) { r.kingOn = !r.kingOn; bump(r); } return;
+      case 'party':
+        if(host&&r.finished&&['result','lobby'].includes(r.ph)&&a.n===r.turnNo&&typeof a.v==='boolean'){
+          r.party=a.v;
+          if(!r.party){r.mode='fun';r.pair=null;if(g)g.reward=null}
+          bump(r);
+        }
+        return;
+      case 'reward':
+        if(host&&r.party&&r.ph==='result'&&a.n===r.turnNo&&!g.reward){
+          g.reward={who:draw(r,'who',WHO),what:draw(r,'mission',MISSION)};bump(r);
+        }
+        return;
       case 'lobby': if (host&&a.n===r.turnNo) { r.pair=null;r.card=null;r.g=null;phase(r,'lobby'); } return;
       case 'kick': if (host && a.v !== id && r.ph === 'lobby') { r.P = r.P.filter(x => x.id !== a.v); bump(r); } return;
       case 'force': if (host && g && r.ph !== 'result' && a.n === r.turnNo) r.ph === 'bomb' ? pass(r) : next(r); return;
@@ -585,7 +587,7 @@
       P: r.P.filter(p => !p.gone).map(p => ({ id: p.id, n: p.n, c: p.c, s: p.score, wins:p.wins, played:p.played, by:{...p.byGame},
         ...(r.ph==='result'&&g&&g.awards[p.id]?g.awards[p.id]:{}), on: p.on, sh: !!p.shield, h: p.id === r.host, dead: !!g && g.dead.includes(p.id) })), todo: null };
     o.completed=r.completed; o.level=r.level;
-    o.kingOn = r.kingOn; o.askMin = r.askMin; o.times = TIMES;
+    o.party=r.party;o.finished=r.finished; o.askMin = r.askMin; o.times = TIMES;
     o.mode = r.mode; o.me.dry=me.dry; o.me.shield = !!me.shield; o.cap = SIPCAP;
     if (r.pair && (g || r.ph === 'pair')) o.pair = r.pair.map(pub);
     if (r.ph === 'card') o.card = r.card.poll ? pollView(r,id,pub) : r.card;
@@ -597,7 +599,7 @@
     if (g.lucky && r.ph === 'result') o.lucky = pub(g.lucky);
     if (g.king) o.king = pub(g.king);
     if (r.ph === 'king') o.pool = g.pool.map(pub);
-    if (r.ph === 'result') o.heirs = heirs(r).length;
+    if (r.ph === 'result'){o.heirs=heirs(r).length;if(g.reward)o.reward=g.reward;}
     o.nd = nd.length; o.dn = nd.filter(i => r.done[i]).length;
     if (r.ph !== 'night') o.wait = nd.filter(i => !r.done[i]).map(pub);
     if (inn && r.ph !== 'result' && r.ph !== 'king') o.mine = secret(r, id);
@@ -677,22 +679,102 @@
     }
     return null;
   }
+  // Only the local rehearsal uses scripted speech. Real room views never include these data.
+  const rehearsals=[
+    ['ทะเล','เค็ม คลื่น ทราย ฟ้า ปู ร้อน เรือ ลม ปะการัง เกาะ หอย กว้าง แดด เกาะแก่ง แว่น ดำน้ำ ปลา ครีม ชายฝั่ง เรือใบ','น้ำตก','เย็น หิน ป่า ลื่น สูง ไหล'],
+    ['หมูกระทะ','ควัน ย่าง ร้อน เตา คีบ เพื่อน ดึก มัน บุฟเฟต์ น้ำจิ้ม ไฟ หอม อิ่ม ลวก สามชั้น ถ่าน เตาถ่าน รวมวง ย่างไฟ ถาด','ชาบู','จุ่ม ต้ม ซุป หม้อ เดือด ผัก'],
+    ['รถไฟฟ้า','ราง สถานี เร็ว บัตร แน่น ต่อแถว ประตู สูง รีบ เย็น เมือง เช้า บันได ทางออก เสา ปลายทาง ห้าง ตั๋ว พนักงาน ประกาศ','รถเมล์','ถนน ป้าย เหรียญ เบรก กระเป๋า ตั๋ว'],
+    ['โรงหนัง','มืด จอ ป๊อปคอร์น เย็น ตั๋ว เสียง นั่ง คู่ ตัวอย่าง โฆษณา รอบ บันเทิง พากย์ ตื่นเต้น ผู้กำกับ โปสเตอร์ ขนม แถว นักแสดง เบาะ','โรงละคร','เวที ม่าน สด ปรบมือ แสดง ฉาก'],
+    ['ยุง','คัน ตบ บิน เลือด มุ้ง ลาย หู เล็ก กลางคืน กัด สวน บวม รำคาญ ตุ่ม ฝน ตาข่าย ไข้ นอน จาง ปีก','แมลงสาบ','ครัว ท่อ วิ่ง น้ำตาล หนวด กรี๊ด'],
+    ['ฟุตบอล','ประตู หญ้า เตะ สนาม วิ่ง แฟน เชียร์ ทีม กรรมการ เสื้อ แชมป์ ล้ำหน้า ถุงมือ ลีก เสา หัว จุดโทษ รองเท้า โค้ช ลูกกลม','บาสเกตบอล','ห่วง เด้ง สูง ชู้ต กระโดด แป้น']
+  ];
+  const interviews=[
+    ['สนามบิน','กระเป๋าลาก','เสียงประกาศ','ต้องเผื่อเวลา','เป็นแถวยาว','ดูก่อนว่าไปช่องไหน','มีคนมารับ'],
+    ['โรงหนัง','ของกินเล่น','เสียงดังเป็นช่วง ๆ','มักมากับเพื่อน','มืดมาก','ต้องดูรอบ','ซื้อตั๋วก่อน'],
+    ['ชายหาด','แว่นกันแดด','เสียงลม','ชอบมาตอนเย็น','เดินเท้าเปล่าได้','พกร่มมาด้วย','ถ่ายรูปตอนเย็น'],
+    ['โรงเรียน','กระเป๋าเป้','เสียงกริ่ง','ต้องมาแต่เช้า','มีคนใส่ชุดเหมือนกัน','มาวันธรรมดา','เจอเพื่อนทุกวัน']
+  ];
+  const prompts=['มาที่นี่พกอะไรมา','ได้ยินเสียงอะไร','ปกติมาที่นี่ตอนไหนหรือมากับใคร','ที่นี่เป็นยังไง','ต้องเตรียมตัวยังไง','มาถึงแล้วทำอะไร'];
+  const trainingTopics=[
+    ['ผลไม้','ส้ม แตงโม องุ่น ลำไย มะละกอ ชมพู่ ทุเรียน สับปะรด ลิ้นจี่ มังคุด มะม่วง เงาะ'],
+    ['ของในครัว','จาน ตะหลิว มีด ส้อม เขียง ทัพพี ชาม หม้อ แก้ว ถาด กระทะ เตา'],
+    ['สัตว์ 4 ขา','หมา แมว เสือ สิงโต ช้าง ม้า กระต่าย หมู วัว แพะ กวาง ม้าลาย']
+  ];
+  function setupRehearsal(r,g,me){
+    if(r.game==='duck'){
+      const [a,ca,b,cb]=draw(r,'practicePairs',rehearsals);
+      g.w=[a,b];g.cues={};
+      for(const [role,words] of [['main',ca],['odd',cb]]){
+        const hints=shuf(words.split(' ')), ids=g.ids.filter(i=>g.role[i]===role&&i!==me);
+        ids.forEach((id,i)=>g.cues[id]=[hints[i],hints[(i+ids.length)%hints.length]]);
+      }
+    }
+    if(r.game==='spy'){
+      const [place,...answers]=draw(r,'practicePlaces',interviews);
+      if(!g.list.includes(place))g.list[g.list.indexOf(g.place)]=place;
+      g.place=place;g.list=shuf(g.list);
+      g.answers=answers;
+    }
+    if(r.game==='bomb')g.hold=me;
+  }
+  function dialogue(r,v){
+    const g=r.g;
+    if(!g)return;
+    if(v.ph==='bomb'&&!v.todo)v.line=v.hold.n+' พูดว่า “'+g.examples[(r.turnNo-g.startTurn)%g.examples.length]+'”';
+    if(v.ph==='ask')v.line='ตัวอย่างคำถามจากบอท “ของสิ่งนี้เจอในบ้านได้ไหม?”';
+    if(v.ph==='chat'&&!v.tb.log.length){
+      const other=v.tb.w.find(x=>x.id!==v.me.id);
+      if(other)v.line=other.n+' พูดว่า “'+other.w+'” ลองแตะชื่อแล้วกดจับ';
+    }
+    if(v.ph==='talk'&&v.game==='wolf'&&v.todo){
+      const friends=g.ids.filter(i=>i!==v.me.id&&!g.dead.includes(i));
+      if(friends.length>1)v.line=P(r,friends[0]).n+' ถาม “'+P(r,friends[1]).n+' เมื่อคืนเงียบจัง สงสัยใครอยู่?”';
+    }
+    if(!['talk','turn','vote'].includes(v.ph)||!['duck','spy'].includes(v.game))return;
+    v.lines=[];
+    const n=g.ids.length;
+    for(let i=0;i<=Math.min(g.i,n*2-1);i++){
+      const id=g.ids[i%n],who=P(r,id).n,rd=Math.floor(i/n);
+      if(v.game==='duck'){
+        if(id!==v.me.id)v.lines.push({who,text:g.cues[id][rd],round:rd+1});
+      }else{
+        const to=g.ids[(i+1+rd)%n],j=(i+rd)%prompts.length;
+        const reply=to===v.me.id?'ลองตอบเองโดยไม่บอกสถานที่':g.role[to]==='spy'?
+          ['แล้วแต่วันนะ','จำไม่ค่อยได้','ไปกับเพื่อนบ้าง'][i%3]:g.answers[j];
+        v.lines.push({who:who+' ถาม '+P(r,to).n,text:prompts[j]+'?',reply,round:rd+1});
+      }
+    }
+    if(v.ph==='turn'&&(v.game==='spy'||!v.todo))v.line=v.lines.at(-1);
+  }
   // Private, in-memory table. No room code, API requests or shared session.
-  function practice(name='ผู้เล่น',game='poker') {
+  function practice(name='ผู้เล่น',game='bomb') {
     const r=newRoom('',game), me=join(r,name);
     for(const n of 'โอ๊ต มิ้นท์ บอส แพรว เจมส์ ฝน นัท ปอ เบียร์ ออม ตูน'.split(' '))join(r,n);
     const all=r.P.slice(), pending=new Map();
-    let size=12,turn=-1,chatAt=0;
+    let size=game==='duck'?4:game==='spy'?6:game==='bomb'?3:12,turn=-1,chatAt=0;
+    let active;
+    function prepare(){
+      if(active!==r.g&&r.g){active=r.g;setupRehearsal(r,r.g,me.id)}
+      if(r.ph==='arm'&&active.armNo!==r.turnNo){
+        active.armNo=r.turnNo;r.end=Math.min(r.end,Date.now()+3000);
+        const [topic,examples]=draw(r,'practiceBomb',trainingTopics);
+        active.topic=topic;active.examples=shuf(examples.split(' '));active.startTurn=r.turnNo+1;
+      }
+      if(r.ph==='bomb')r.end=Math.min(r.end,Date.now()+9000);
+    }
     function resize(){
       r.P=all.slice(0,Math.min(size,GAMES[r.game].max||MAX));
       bump(r);
     }
     resize();
-    act(r,me.id,{t:'mode',v:'bar'});
-    const read=()=>view(r,me.id);
+    const read=()=>{prepare();const v=view(r,me.id);dialogue(r,v);return v};
     function play(a){
       if(a.n!==r.turnNo||a.t==='kick'||a.t==='leave')return;
-      if(a.t==='size'&&r.ph==='lobby'&&[2,4,6,8,12].includes(a.v)&&a.v>=GAMES[r.game].min&&a.v<=(GAMES[r.game].max||MAX)){
+      prepare();
+      if(a.t==='lesson'&&r.ph==='lobby'&&['duck','spy','bomb'].includes(a.v)){
+        size={duck:4,spy:6,bomb:3}[a.v];act(r,me.id,{...a,t:'game'});resize();return;
+      }
+      if(a.t==='size'&&r.ph==='lobby'&&[2,3,4,6,8,12].includes(a.v)&&a.v>=GAMES[r.game].min&&a.v<=(GAMES[r.game].max||MAX)){
         size=a.v;resize();return;
       }
       if(a.t==='slip'&&r.ph==='chat'){
@@ -713,9 +795,10 @@
       }
     }
     function step(now){
-      tick(r,now);
+      prepare();tick(r,now);prepare();
       if(['lobby','result'].includes(r.ph)||(r.ph==='card'&&(!r.card.poll||r.card.teams)))return;
-      if(turn!==r.turnNo){turn=r.turnNo;pending.clear();chatAt=now+8500}
+      if(turn!==r.turnNo){
+        turn=r.turnNo;pending.clear();chatAt=now+8500}
       if(r.ph==='chat'){
         if(now<chatAt||r.g.tick.some(x=>x.id===me.id))return;
         chatAt=now+8500;
@@ -725,7 +808,7 @@
       }
       // Hold the discussion until the human player is ready.
       if(r.ph==='talk'&&read().todo)return;
-      const wait=({turn:1100,talk:400,ask:8000,king:3000,bomb:850,dice:950,hand:1200,card:1600})[r.ph]||750;
+      const wait=({turn:r.game==="spy"?3400:2050,talk:400,ask:8000,king:3000,bomb:850,dice:950,hand:1200,card:1600})[r.ph]||750;
       for(const p of r.P.slice(1)){
         if(r.turnNo!==turn)break;
         const v=view(r,p.id);
