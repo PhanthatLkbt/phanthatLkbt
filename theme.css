@@ -576,3 +576,220 @@ dialog .stakes {margin-top: 12px}
 
 .setup .goalbox {margin: 4px 0 12px; text-align: center}
 .bill li em {white-space: nowrap}
+
+/* Keep the footer in flow, inside the visual viewport. Home uses normal document flow. */
+.fixedGame {height:var(--screen,100dvh);display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:100%;overflow:clip}
+#demo {grid-row:1}
+.fixedGame #app {grid-row:2;min-height:0}
+.fixedGame .s {height:100%;min-height:0;gap:clamp(6px,1.2dvh,14px);padding:max(5px,env(safe-area-inset-top)) clamp(12px,4vw,23px) max(9px,env(safe-area-inset-bottom))}
+.fixedGame .top,.fixedGame .end,.fixedGame .mid>* {flex:none}
+.fixedGame .mid {flex:1 0 auto;gap:clamp(7px,1.4dvh,14px)}
+.fixedGame .top {gap:6px;min-height:40px}
+.fixedGame .end {position:static;gap:6px;background:none;padding:0}
+.fixedGame .end:empty {display:none}
+.fixedGame .end button {padding:7px 10px;min-height:46px}
+.fixedGame .end .go,.fixedGame .end .liar {min-height:52px}
+.fixedGame .end .alt {min-height:40px;color:#ccc;font-size:15px}
+.fixedGame .end .replay button {font-size:16px;padding:6px}
+#demo .trainbar {padding:1px 6px;gap:5px;font-size:12px}
+#demo .trainbar button {min-height:34px;font-size:12px;padding:4px}
+.fixedGame .top li {white-space:normal;font-size:clamp(11px,3vw,14px)}
+.fixedGame .clock {font-size:19px;flex:none}
+.fixedGame .top .m {width:40px;min-height:40px;flex:none}
+.fixedGame h1 {font-size:clamp(23px,6.6vw,31px)}
+.fixedGame .pick,dialog .pick {gap:6px;margin-top:0}
+.pick .t,.players .chip,.report p,.hands p,.identity,.modeInfo {overflow-wrap:anywhere}
+.fixedGame .pick button,dialog .pick button {min-height:48px;padding:6px;gap:6px;font-size:15px}
+.pick .av,.players .av,.ranking .av,.report .av,.diceGrid .av {width:26px;height:26px}
+.pager,.roomtools,.personal,.myrank,.ranking,.myshield,.report p,.detailsBtn {display:flex;align-items:center;gap:8px}
+.pager {justify-content:center;width:100%;font-size:13px;color:var(--dim)}
+.pager button {min-height:40px;width:52px;padding:0;background:#252529;font-size:24px}
+.pager button:disabled {opacity:.3}
+.pager span {min-width:95px;text-align:center}
+dialog .pager {margin-top:8px}
+#dlg {max-height:none;max-width:none;overflow:visible;padding:clamp(13px,4vw,20px);width:min(93%,460px)}
+#dlg .b {position:static;padding:0;margin:12px 0 0;gap:7px}
+#dlg .b button {min-height:44px;padding:7px}
+#dlg .b .go {min-height:49px}
+#dlg .horizontal {grid-template-columns:1fr 2fr}
+#dlg .seg button {font-size:14px;padding:3px}
+.instructions {display:grid;gap:10px;margin:12px 0}
+.instructions p,.modeInfo {padding:10px 12px;background:#19191d;border-radius:13px;font-size:15px}
+.instructions b,.modeInfo b {color:var(--key)}
+.minor {background:none;padding:4px 10px;min-height:38px;font-size:14px;color:#c4c5cd;text-decoration:underline;text-underline-offset:4px}
+.roomtools {width:100%}
+.roomtools button {flex:1;font-size:15px;min-height:45px;padding:6px;background:#18181b;color:#e4e4ea}
+.players {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.players .chip {padding:6px;min-height:44px;border-radius:12px;text-align:left;background:#202024}
+.fixedGame .invite {padding:0}
+.fixedGame .qr {width:min(48%,25dvh,200px);padding:4%}
+.fixedGame .guide3 ol,#dlg .guide3 ol {gap:9px;margin:10px 0}
+.fixedGame .guide3>p b,#dlg .guide3>p b {display:inline}
+.fixedGame .guide3>p,#dlg .guide3>p {padding:9px 12px}
+.fixedGame .guide3 {text-align:left}
+.fixedGame .selected {padding:9px}
+.fixedGame .selected svg {width:46px;height:46px}
+.fixedGame .selected small {font-size:13px}
+#dlg .settings,#dlg .goalbox {margin-top:14px}
+
+/* Level and consequence are readable independently of colour. */
+.levelRow {width:100%;display:flex;gap:14px;align-items:center;text-align:left;border:1px solid #303035;background:#151518;padding:10px 14px}
+.levelRow b {font-size:17px;color:var(--tone)}
+.levelRow small {display:block;color:#cccdd3;font-size:14px;font-weight:450}
+.levelRow strong {margin-left:auto;color:var(--tone);font-size:22px}
+.levelRow[aria-pressed=true] {border-color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,#111)}
+.meter {display:flex;align-items:flex-end;gap:3px;flex:none}
+.meter i {width:7px;height:11px;border-radius:3px;background:#424248}
+.meter i:nth-child(2) {height:18px}
+.meter i:last-child {height:26px}
+.meter .lit {background:var(--tone)}
+.levelsList {display:grid;gap:7px;margin:12px 0}
+.modeInfo {font-size:14px;line-height:1.5}
+.modeInfo small {display:block;margin-top:6px;color:#c2c2c6;font-size:13px}
+
+/* Personal status and results */
+.myshield {min-height:40px;padding:4px 9px;color:#cbced8;gap:4px;font-size:14px;justify-content:center}
+.myshield svg,.detailsBtn svg {width:23px;height:25px;flex:none}
+.myshield:not(.ready) svg {filter:grayscale(1);opacity:.65}
+.myshield.ready {background:#17344d;color:#c3e6ff;border:1px solid #397099}
+.top .myshield {min-height:38px;padding:3px 7px;flex:none}
+.personal,.myrank {width:100%;background:#141416;padding:6px;border:1px solid #2a2a30;border-radius:16px;justify-content:space-between}
+.personal [data-a=scores],.myrank span {font-size:15px;padding:5px;min-height:38px;display:flex;align-items:center;justify-content:center;gap:5px}
+.personal b,.myrank span,.ranking small {color:var(--key)}
+.personal+.minor {margin-top:-6px}
+.ranking {width:100%;padding:6px 8px;background:transparent;border-radius:0;border-bottom:1px solid #26262a;min-height:46px;text-align:left;font-size:15px}
+.ranking.self {background:#1a2411;border-radius:12px}
+.ranking b {min-width:25px;text-align:right}
+.report p {text-align:left;font-size:14px;padding:8px 2px;border-bottom:1px solid #29292d}
+.report span {flex:1}
+.fixedGame .groups {gap:6px}
+.fixedGame .grp {border-radius:13px;padding:8px 10px;display:grid;grid-template-columns:50px 1fr;align-items:center;gap:6px;border-width:3px}
+.fixedGame .grp p {display:grid;margin:0;font-size:15px}
+.fixedGame .grp em {font-size:13px}
+.fixedGame .grp .row {gap:4px}
+.fixedGame .grp .chip {padding:3px 6px 3px 3px;font-size:14px;gap:4px}
+.fixedGame .grp .av {width:23px;height:23px}
+.fixedGame .grp .chip small {font-size:12px}
+.fixedGame .slip {padding:5px 8px;border-radius:15px}
+.slip .me {margin:0;display:grid;grid-template-columns:1fr auto;align-items:center}
+.slip .me b {font-size:18px}
+.slip .me p {grid-column:1;font-size:13px}
+.slip .me .tb {grid-area:1/2/3/3;margin:0}
+.slip .me .tb button {padding:7px}
+.detailsBtn {width:100%;justify-content:center;color:#ffd089;background:none;font-size:16px;min-height:38px;padding:3px 6px}
+.slip .me+.detailsBtn {font-size:14px;min-height:34px}
+.fixedGame .identity .av {width:46px;height:46px}
+.fixedGame .contrast {padding:0}
+.fixedGame .contrast div {padding:11px 6px;border-radius:17px}
+.fixedGame .identity strong {font-size:clamp(25px,7vw,36px)}
+
+
+/* Dice, cards and turn lists */
+.diceGrid {width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.diceGrid .chip {padding:5px 8px;gap:6px;font-size:14px;text-align:left;border-radius:13px}
+.diceGrid b {margin-left:auto;font-size:13px;color:#d2d2d9;flex:none}
+.fixedGame .cup {padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fixedGame .cup p {margin:0}
+.fixedGame .cup .die {width:37px;height:37px}
+.fixedGame .claim .die {width:42px;height:42px}
+.fixedGame .cups {grid-template-columns:1fr 1fr;gap:6px}
+.fixedGame .cups>div {padding:6px}
+.fixedGame .cups .die {width:min(8vw,31px);height:min(8vw,31px)}
+.fixedGame .hands {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fixedGame .hands>div {min-width:0;max-width:none}
+.fixedGame .hands:has(>div:nth-child(7)) {grid-template-columns:repeat(4,minmax(0,1fr))}
+.fixedGame .hands p {margin:2px 0 0;font-size:14px}
+.fixedGame .orders:has([aria-pressed=true]) [aria-pressed=false] {display:none}
+.fixedGame .orders button {font-size:16px;padding:9px}
+.fixedGame .pick.fw button {padding:4px 6px}
+.fixedGame .fw .t {font-size:17px}
+.fixedGame .fw .t small {font-size:12px}
+.fixedGame .lives {gap:4px}
+.fixedGame .lives .chip {font-size:14px;padding:4px 8px}
+.fixedGame .lives .av {width:22px;height:22px}
+#app[data-phase=dice] .mid>.av {width:46px;height:46px}
+#app[data-phase=dice] .mid {gap:8px}
+#app[data-phase=dice] .odds {font-size:13px}
+#app .dense,#app[data-phase] .dense .mid {gap:5px}
+#app .dense h1 {font-size:22px}
+#app .dense .end {gap:4px}
+#app .dense .end button {min-height:42px;padding:5px;font-size:16px}
+#app .dense .mid>.av,#app .dense .pic {width:36px;height:36px}
+#app .dense .pick button {min-height:42px;padding:4px 6px}
+#app .dense .odds,#app .dense .no {font-size:13px}
+#app .dense .dim,#app .dense .speech {font-size:14px}
+#app .dense .chip {padding-block:3px}
+#app .dense .cup,#app .dense .grp,#app .dense .speech,#app .dense .contrast div {padding-block:5px}
+#app .dense .die:not(.sm) {max-width:33px;max-height:33px}
+#app .dense .selected,#app .dense .levelRow {padding:6px 10px}
+#app .dense .guide3 li {font-size:15px}
+#app .dense .guide3 ol {gap:6px}
+#app .dense .identity .av {width:32px;height:32px}
+#app .dense .step button,#app .dense .faces button {min-height:43px;padding:3px}
+#app .dense .bill .me b {font-size:16px}
+#app .dense .bid {gap:5px}
+#app .dense .talk,#app .dense .stakes {padding-block:3px}
+#dlg.dense {padding:12px}
+#dlg.dense .levelRow {padding:6px 10px}
+#dlg.dense .modeInfo {font-size:13px}
+#dlg.dense .b,#dlg.dense .levelsList {margin-top:7px;gap:5px}
+#dlg.dense .ranking {min-height:39px;padding-block:4px}
+#dlg.dense .guide3 li {font-size:15px}
+@media(max-width:360px){
+ .fixedGame .top {gap:4px}
+ .fixedGame .top .myshield {padding:3px;font-size:13px}
+ .fixedGame .clock {font-size:16px}
+ .fixedGame .personal button,.myrank span,.myrank button {font-size:13px}
+ .fixedGame .selected em {font-size:12px}
+ .fixedGame .selected {gap:6px}
+ .fixedGame .replay {gap:5px}
+ .fixedGame .end .replay button {font-size:14px}
+}
+
+/* Keep all time-critical targets visible, including larger tables. */
+.fixedGame .end .go.huge {min-height:clamp(78px,15dvh,124px)}
+.fixedGame .hands:has(>div:only-child) {grid-template-columns:1fr}
+.fixedGame .hands:has(>div:nth-child(2):last-child) {grid-template-columns:1fr 1fr}
+.fixedGame .hands:has(>div:nth-child(10)) .pc {width:38px;height:48px;font-size:22px}
+.fixedGame .hands:has(>div:nth-child(13)) .pc {width:31px;height:38px;font-size:19px}
+.fixedGame .hands small {display:block;line-height:1.25}
+.fixedGame .hands:has(>div:nth-child(13)) p {font-size:13px}
+.fixedGame .pick.fw:has(>button:nth-child(13)) {grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.fixedGame .pick.fw:has(>button:nth-child(13)) .av {display:none}
+.fixedGame .pick.fw:has(>button:nth-child(13)) button {justify-content:center;text-align:center;padding:3px}
+.fixedGame .pick.fw:has(>button:nth-child(13)) .t {font-size:15px}
+.fixedGame .pick.fw:has(>button:nth-child(13)) small {font-size:12px}
+#app .dense .duo .av.big {height:70px;width:70px}
+#app .dense .own .pc {width:32px;height:43px;font-size:20px}
+#app .dense .hands.sm .pc {max-height:45px;max-width:34px;font-size:19px}
+#app .dense .hands small {font-size:12px}
+#app .dense .hands p {line-height:1.25}
+#app .dense .royal.small {scale:.8;margin-block:-12px}
+#app .dense .orders button {font-size:15px;padding:6px}
+#app .dense .orders {gap:5px}
+#app .dense .topic {font-size:23px;padding:8px 12px}
+#app .dense .end .go.huge {min-height:70px;font-size:20px}
+@media(min-width:700px) {
+ /* Desktop practice mirrors the portrait experience. */
+ .fixedGame.practiceView {width:400px;height:min(var(--screen),780px);margin:auto;border-inline:1px solid #232329}
+ .practiceView #dlg {width:min(94vw,375px)}
+ .practiceView .s {padding-inline:16px}
+ .practiceView .top li {font-size:12px}
+ .practiceView .mid h1 {font-size:26px}
+ .practiceView .guide3 li {font-size:16px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px) {
+ .fixedGame .s {display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,32%);grid-template-rows:auto 1fr;max-width:980px;column-gap:16px}
+ .fixedGame .top {grid-column:1/-1}
+ .fixedGame .mid {grid-column:1;align-self:center}
+ .fixedGame .mid:last-child,.fixedGame .mid:has(+.end:empty) {grid-column:1/-1}
+ .fixedGame .end {align-self:center}
+ .fixedGame .mid>.av,.fixedGame .mid>.pic {width:40px;height:40px}
+ .fixedGame .pick {grid-template-columns:repeat(3,1fr)}
+ .fixedGame .replay {flex-direction:column}
+ .fixedGame .diceGrid {grid-template-columns:repeat(3,1fr)}
+ .fixedGame.practiceView {width:100%}
+ #dlg .levelsList {grid-template-columns:repeat(2,1fr)}
+ #dlg {width:min(95vw,620px)}
+}
+

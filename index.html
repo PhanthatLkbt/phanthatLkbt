@@ -140,9 +140,9 @@ function bots(game='bomb',name=ls.get('name')||'ผู้เล่น'){
 function trainingBar(v){
  const skip=['arm','boom','show','open','dayend','chat','ko'].includes(v.ph)||
    (!v.todo&&['turn','ask'].includes(v.ph));
- return `<div class="trainbar"><span>ซ้อมกับบอท ${v.P.length-1} ตัว</span>
+ return `<div class="trainbar"><span>บอท ${v.P.length-1} ตัว</span>
  ${skip?`<button data-a="advance">${v.ph==='chat'?'จบตานี้':v.ph==='turn'?'ข้ามคิวบอท':v.ph==='ask'?'จำลองทายถูก':'ไปต่อ'} ›</button>`:''}
- <button data-a="${v.ph==='lobby'?'exitBots':'lobby'}">${v.ph==='lobby'?'ออกจากโหมดซ้อม':'กลับห้องซ้อม'}</button></div>`;
+ <button data-a="${v.ph==='lobby'?'exitBots':'lobby'}">${v.ph==='lobby'?'ออกจากห้องซ้อม':'กลับห้องซ้อม'}</button></div>`;
 }
 function enter(c,tok,n){
  net?.close();training=!!n;briefed=new Set();revealed=null;key=last=prevTodo='';sel=null;open=false;
@@ -167,7 +167,7 @@ const btn=(a,l,x='')=>`<button class="go" data-a="${a}" ${x}>${l}</button>`;
 const NOPRESS='<p class="no">ไม่ต้องกดอะไร</p>';
 const names=a=>a.map(esc).join(', ');
 function page(o){const st=V&&!['lobby','result','king','final'].includes(V.ph)?(V.game=='bomb'?G.bomb.steps.slice(0,V.bt):G[V.game].steps):null;
- return `<div class="s ${V&&V.mode!=='fun'?'nightout '+V.mode+' ':''}${o.act?'act':o.win?'party':''}${o.hot?' hot':''}" style="--c:var(--${o.c||V?.game||want})"><div class="top">${st?`<ol>${st.map((x,i)=>`<li ${i==o.at?'aria-current="step"':''}>${x}</li>`).join('')}</ol>`:`<span style="flex:1">${o.back?`<button class="alt" data-a="home" style="padding:0">‹ กลับ</button>`:V&&V.mode!=='fun'?`<span class="barbadge">${ic('glass','')}${E.MODES[V.mode]}</span>`:''}</span>`}${o.time&&deadline?'<span class="clock" id="clk"></span>':''}${V?.ph==='lobby'&&V.finished?'<button class="scores" data-a="scores">คะแนนรวม</button>':''}${V?'<button class="m" data-a="menu" aria-label="เมนู">⋯</button>':''}</div>
+ return `<div class="s ${V&&V.mode!=='fun'?'nightout '+V.mode+' ':''}${o.act?'act':o.win?'party':''}${o.hot?' hot':''}" style="--c:var(--${o.c||V?.game||want})"><div class="top">${st?`<ol>${st.map((x,i)=>`<li ${i==o.at?'aria-current="step"':''}>${x}</li>`).join('')}</ol>`:`<span style="flex:1">${o.back?`<button class="alt" data-a="home" style="padding:0">‹ กลับ</button>`:V&&V.mode!=='fun'?`<span class="barbadge">${ic('glass','')}${levels[V.mode][0]}</span>`:''}</span>`}${o.time&&deadline?'<span class="clock" id="clk"></span>':''}${V?.ph==='lobby'&&V.finished?'<button class="scores" data-a="scores">คะแนนรวม</button>':''}${V&&!["result","lobby"].includes(V.ph)?shieldTag(V,true):""}${V?'<button class="m" data-a="menu" aria-label="เมนู">⋯</button>':''}</div>
  <div class="mid">${o.pic||''}<h1 tabindex="-1" ${o.win?'class="won"':""}>${o.h}</h1>${o.p?`<p class="dim">${o.p}</p>`:''}${stakes()}${spoken(V)}${o.own?'':ticket()}${o.b||''}${ruleBar()}</div>
  <div class="end">${o.mine&&V.mine?`<button class="mine" data-a="peek">${V.pack?.length&&V.ph==='night'?'ดูบทและเป้าหมายของฝูง':V.mine.k||V.game=='spy'||V.mine.b=='นักทาย'?'ดูบทของฉัน':'ดูคำของฉัน'}</button>`:''}${o.f||''}</div></div>`}
 /* เดิมพันของเกมนี้: เกมที่เท่าไหร่ และใครมีค่าหัว */
@@ -183,19 +183,17 @@ const lotLeft=()=>V?.ph=='result'&&V.mode=='kid'&&V.lot?.length>1&&!calm?LOT-(Da
 function ticket(chat){
  const v=V;if(!v||v.mode==='fun')return '';
  const a=v.tick||[],m=a.find(t=>t.id===v.me.id),res=v.ph==='result';
- if(lotLeft()>0)return `<section class="tick bill"><div class="lot" id="lot">${av(v.lot[0],'mid2')}<b>สุ่มคนดื่มจากคนแพ้...</b></div></section>`;
- const mine=m&&m.kind==='drink'?`<div class="me"><b>คุณดื่ม 1 ช็อต</b><p>${m.why.map(esc).join(' + ')}</p>${v.me.shield&&!m.nocard?`<div class="tb"><button class="cardbtn" data-a="card" data-event="${m.event}">${ic('shield','')}${m.mirror?.length?'ใช้การ์ดสะท้อนใส่เพื่อน':'ใช้การ์ดป้องกัน'}</button></div>`:''}</div>`:'';
- if(chat)return !m||m.kind==='rest'?'':mine?`<section class="tick bill">${mine}</section>`:`<section class="tick bill"><div class="me"><b>${m.kind==='card'?(m.to?'สะท้อนใส่ '+esc(m.to)+' แล้ว!':'การ์ดป้องกันช่วยไว้!'):''}</b></div></section>`;
- if(!a.length){
-  if(!res)return '';
-  return v.drinks?.length?`<section class="tick bill"><h3>สรุปวงเหล้าเกมนี้</h3><ul>${v.drinks.map(p=>`<li>${av(p)}<span><b>${esc(p.n)}</b></span><em>${p.x} ช็อต</em></li>`).join('')}</ul></section>`:`<section class="tick bill none"><h3>เกมนี้ไม่มีใครต้องดื่ม</h3></section>`;
- }
- const K={drink:'1 ช็อต',rest:'พักรอบนี้',card:'ใช้การ์ด'};
- const row=t=>`<li class="${t.kind} ${t.id===v.me.id?'self':''}">${av(t)}<span><b>${t.id===v.me.id?'คุณ':esc(t.n)}</b><small>${t.kind==='card'&&t.to?'สะท้อนใส่ '+esc(t.to):t.kind==='rest'?'เพิ่งดื่มไป':t.why.map(esc).join(' + ')}</small></span><em>${K[t.kind]}</em></li>`;
- const D=a.filter(t=>t.kind!=='rest'&&t.kind!=='card'),n=D.length,rows=mine?a.filter(t=>t!==m):a,list=!rows.length?'':rows.length>4?`<details class="more" ${rows.length<7?'open':''}><summary>ดูรายชื่อ${mine?'คนอื่น':''} ${rows.length} คน</summary><ul>${rows.map(row).join('')}</ul></details>`:`<ul>${rows.map(row).join('')}</ul>`;
- const extra=res&&v.mode==='devil'&&v.drinks?.some(p=>p.x>1)?`<p class="sum">รวมทั้งเกม ${v.drinks.map(p=>`${esc(p.n)} ${p.x}`).join(' · ')}</p>`:'';
- return `<section class="tick bill pop" aria-live="polite"><h3>${ic('glass','')}${n>1?`รอบนี้ดื่ม ${n} คน คนละ 1 ช็อต`:n?mine?'รอบนี้คุณโดน!':`รอบนี้ ${D[0].id===v.me.id?'คุณ':esc(D[0].n)} ดื่ม 1 ช็อต`:'รอบนี้ไม่มีใครต้องดื่ม'}</h3>${mine}${list}${extra}</section>`;
+ if(lotLeft()>0)return `<section class="tick bill"><div class="lot" id="lot">${av(v.lot[0],'mid2')}<b>กำลังสุ่มผู้แพ้...</b></div></section>`;
+ const mine=m&&m.kind==='drink'?`<div class="me"><b>คุณดื่ม 1 ช็อต</b><p>${m.why.map(esc).join(' + ')}</p>${v.me.shield&&!m.nocard?`<div class="tb"><button class="cardbtn" data-a="card" data-event="${m.event}">${ic('shield','')}${m.mirror?.length?'ใช้โล่สะท้อน':'ใช้โล่แทน'}</button></div>`:''}</div>`:'';
+ if(chat)return !m||m.kind==='rest'?'':mine?`<section class="tick bill">${mine}</section>`:`<section class="tick bill"><div class="me"><b>${m.kind==='card'?(m.to?'สะท้อนใส่ '+esc(m.to)+' แล้ว!':'โล่ช่วยไว้!'):''}</b></div></section>`;
+
+ const D=a.filter(t=>t.kind==='drink');
+ if(!a.length&&!res)return '';
+ const label=m?.kind==='card'?(m.to?'สะท้อนไปที่ '+esc(m.to):'โล่ป้องกันแล้ว'):m?.kind==='rest'?'คุณพักรอบนี้':
+   mine?m.nocard?'รอบนี้ใช้โล่ไม่ได้':'':D.length>1?`${D.length} คน · คนละ 1 ช็อต`:D.length?`${esc(D[0].n)} · 1 ช็อต`:v.drinks?.length?'ยอดรวมทั้งเกม':'ไม่มีใครต้องดื่ม';
+ return `<section class="tick bill slip" aria-live="polite">${mine}${a.length||v.drinks?.length?`<button class="detailsBtn" data-a="bill">${ic('glass','')}<span>${label||'ดูรายชื่อ'}</span> ›</button>`:`<p>${label}</p>`}</section>`;
 }
+
 const secret=m=>`<span>${m.h}</span><b>${esc(m.b)}</b><span>${m.s}</span>${m.m?`<span class="mis">ภารกิจตอนตอบ: ${m.m}</span>`:''}${m.list?`<span class="l"><u>${m.lh}</u><br>${names(m.list)}</span>`:''}`;
 const force=()=>training?'':V.me.host&&V.ph=='turn'?`<button class="mine nxt" data-a="force">เจ้าห้อง · ${V.nx?`ไปคนต่อไป (${esc(V.nx.n)})`:'ครบแล้ว ไปช่วงคุยกัน'}</button>`:V.me.host?`<button class="alt" id="fc" data-a="force" hidden>เพื่อนค้างอยู่? ข้ามไปเลย</button>`:'';
 const waiting=(h,p,o={})=>page({h,p,f:(o.act?'<p class="no">ไม่ต้องกดอะไร พูดออกเสียงได้เลย</p>':V.me.host&&V.ph=='turn'?'':NOPRESS)+force(),mine:true,...o,pic:o.who?`<div class="duo">${o.who.map(x=>av(x,o.who.length>1?'mid2':'big')).join('')}</div>`:ic(o.pic||'zzz',o.sm?'pic sm':'pic')});
@@ -267,7 +265,7 @@ function counting(){
  return Math.max(0,Math.min(n,at+1))-.5;
 }
 const canBid=(n,f)=>{const b=V.bid;return n>=(b?1:V.least)&&n<=V.sum&&(!b||n>b.n||(n==b.n&&f>b.f))};
-function dice(){const v=V,b=v.bid,cup=`<div class="cup"><p class="dim">เต๋าของคุณ</p><div class="row">${v.cup?.length?v.cup.map(x=>die(x,b&&x==b.f?'hit':'')).join(''):'–'}</div></div>`,left=`<div class="row">${v.dice.map(d=>`<span class="chip ${d.id==v.cur.id&&v.ph=='dice'?'on':''}">${av(d)}${esc(d.n)} · ${d.k} ลูก</span>`).join('')}</div><p class="odds">เต๋าหมดก่อน = แพ้</p>`;
+function dice(){const v=V,b=v.bid,cup=`<div class="cup"><p class="dim">เต๋าของคุณ</p><div class="row">${v.cup?.length?v.cup.map(x=>die(x,b&&x==b.f?'hit':'')).join(''):'–'}</div></div>`,left=`<div class="diceGrid">${v.dice.map(d=>`<span class="chip ${d.id==v.cur.id&&v.ph=='dice'?'on':''}">${av(d)}<span>${d.id==v.me.id?"คุณ":esc(d.n)}</span><b>${d.k} ลูก</b></span>`).join('')}</div><p class="odds">เต๋าหมดก่อน = แพ้</p>`;
  if(v.ph=='open'){const o=v.open,ok=o.c>=b.n,k=counting(),wait=k<v.dice.length,shown=Math.ceil(k),ds=[...v.dice].sort((x,y)=>(x.id==b.by.id)-(y.id==b.by.id)),sofar=ds.slice(0,wait?shown:99).flatMap(d=>d.cup).filter(x=>x==b.f).length;
   if(wait&&dieAt!=v.no+'/'+shown){dieAt=v.no+'/'+shown;beep(340+sofar*45,.07)}
   const cups=`<div class="cups">${ds.map((d,i)=>`<div class="${!wait&&d.id==o.lose.id?'lose':''}"><p>${av(d)}${d.id==v.me.id?'คุณ':esc(d.n)}</p><div class="row">${d.cup.map(x=>!wait||i<shown?die(x,x==b.f?'hit sm':'sm'):'<span class="die sm hide">?</span>').join('')}</div></div>`).join('')}</div>`;
@@ -306,7 +304,7 @@ const orderLine=(o,a=[])=>esc(o.t).replace('{A}',()=>a[0]?`<u>${esc(a[0])}</u>`:
 const royal=p=>`<div class="royal"><svg class="cr" aria-hidden="true"><use href="#crown"/></svg>${av(p,'big')}</div>`;
 function pickOrder(k,h,sub,extra=''){const v=V,o=ord==null?null:E.ORDERS[ord],need=o?.pick||0,nm=men.map(i=>v.men.find(p=>p.id==i)?.n);
   return page({c:'king',act:1,pic:`<div class="royal small"><svg class="cr" aria-hidden="true"><use href="#crown"/></svg>${av(k,'mid2')}</div>`,h,p:sub,
-   b:`${extra}<div class="orders">${deals.map(i=>{const x=E.ORDERS[i];return `<button data-a="ord" data-v="${i}" aria-pressed="${i===ord}">${x.k?`<em>${{mirror:'การ์ดสะท้อน',buddy:'บัดดี้นรก',nocard:'แบนการ์ด'}[x.k]}</em>`:''}${orderLine(x,i===ord?nm:[])}</button>`}).join('')}</div>${need?`<p class="dim">เลือก ${need} คน</p><div class="pick">${v.men.map(p=>`<button data-a="man" data-v="${p.id}" aria-pressed="${men.includes(p.id)}">${av(p)}<span class="t">${esc(p.n)}</span></button>`).join('')}</div>`:''}`,
+   b:`${extra}<div class="orders">${deals.map(i=>{const x=E.ORDERS[i];return `<button data-a="ord" data-v="${i}" aria-pressed="${i===ord}">${x.k?`<em>${{mirror:'โล่สะท้อน',buddy:'บัดดี้นรก',nocard:'แบนการ์ด'}[x.k]}</em>`:''}${orderLine(x,i===ord?nm:[])}</button>`}).join('')}</div>${need?`<p class="dim">เลือก ${need} คน</p><div class="pick">${v.men.map(p=>`<button data-a="man" data-v="${p.id}" aria-pressed="${men.includes(p.id)}">${av(p)}<span class="t">${esc(p.n)}</span></button>`).join('')}</div>`:''}`,
    f:(o?`<p class="no">แตะชื่ออีก ${need-men.length} คน แล้วประกาศเลย</p>`:'')+'<div class="replay"><button class="mine" data-a="redeal">ขอคำสั่งอื่น</button><button class="mine" data-a="own">สั่งเอง</button></div>'})}
 function king(){const v=V,k=v.king,left=SPIN-(Date.now()-slow);
  if(!calm&&left>0){clearInterval(spinT);let i=0;spinT=setInterval(()=>{const e=$('#spin');if(Date.now()-slow>=SPIN||V?.ph!='king'){clearInterval(spinT);if(V?.ph=='king'){last='';draw()}return}if(e){const p=v.pool[i++%v.pool.length];e.innerHTML=av(p,'big')+`<h2 style="font-size:30px">${esc(p.n)}</h2>`;beep(420+i*14,.04)}},120);
@@ -316,9 +314,9 @@ function king(){const v=V,k=v.king,left=SPIN-(Date.now()-slow);
  if(!O){
   if(!v.men)return page({c:'king',win:1,pic:royal(k),h:`${esc(k.n)} คือพระราชา!`,p:'รอรับคำสั่ง...',f:NOPRESS+force()});
   return pickOrder(k,'คุณคือพระราชา!','แตะคำสั่งที่ชอบ ประกาศทันที')}
- const isK=k.id==v.me.id,can=v.me.shield&&v.me.in&&!isK&&(!O.ids.length||O.mine),safe=v.safe?`<p class="others">ใช้การ์ดป้องกัน: ${names(v.safe.map(x=>x.n))}</p>`:'';
+ const isK=k.id==v.me.id,can=v.me.shield&&v.me.in&&!isK&&(!O.ids.length||O.mine),safe=v.safe?`<p class="others">ใช้โล่: ${names(v.safe.map(x=>x.n))}</p>`:'';
  return page({c:'king',win:1,act:0,pic:royal(k),h:isK?'คำสั่งของคุณ':`${esc(k.n)} สั่งว่า`,b:`<div class="decree pop ${O.mine?'me':''}">${esc(O.t)}</div>${O.next?'<p class="others">มีผลจนจบตาหน้า เกมจะเตือนให้บนจอ</p>':''}${safe}`,
-  f:(can?`<button class="mine sh" data-a="send" data-t="shield">${ic('shield','')}ใช้การ์ดป้องกัน ไม่รับคำสั่ง</button>`:'')+(v.me.host?btn('again',v.goal&&v.completed===v.goal-1?'เล่นเกมสุดท้าย ×2':'เล่นอีกเกม')+'<button class="alt" data-a="lobby">เปลี่ยนเกม · เก็บแต้มต่อ</button>':can?'':`<p class="no">${O.mine?'คุณโดนสั่ง!':`รอ ${esc(v.host)} เริ่มเกมต่อ`}</p>`)})}
+  f:(can?`<button class="mine sh" data-a="send" data-t="shield">${ic('shield','')}ใช้โล่ ไม่รับคำสั่ง</button>`:'')+(v.me.host?btn('again',v.goal&&v.completed===v.goal-1?'เล่นเกมสุดท้าย ×2':'เล่นอีกเกม')+'<button class="alt" data-a="lobby">เปลี่ยนเกม · เก็บแต้มต่อ</button>':can?'':`<p class="no">${O.mine?'คุณโดนสั่ง!':`รอ ${esc(v.host)} เริ่มเกมต่อ`}</p>`)})}
 /* ---------- จบคืน ---------- */
 let podNo='';
 function final(){const v=V,f=v.fin,me=v.me.id,host=v.me.host,bar=v.mode!='fun',L=f.last,nm=p=>p?p.id==me?'คุณ':esc(p.n):'?',skip=host?`<button class="alt" id="fc" data-a="send" data-t="finNext" hidden>เพื่อนค้างอยู่? ข้ามไปเลย</button>`:'';
@@ -331,13 +329,13 @@ function final(){const v=V,f=v.fin,me=v.me.id,host=v.me.host,bar=v.mode!='fun',L
  if(f.step=='order'){if(v.todo){if(crowned!=v.no){crowned=v.no;dealOrders();ding()}return pickOrder(f.king,'คุณคือราชาประจำคืน!',bar?`สั่งได้ 1 ข้อ${f.free.length?` · ยกเว้น ${f.free.map(nm).join(', ')}`:''}`:`คำสั่งนี้ให้ ${v.men.map(nm).join(' กับ ')} ทำ`,shot)}
   return page({c:'king',win:1,pic:royal(f.king),h:`${esc(f.king.n)} คือราชาประจำคืน!`,p:'รอคำสั่งสุดท้าย...',b:shot,f:NOPRESS+skip})}
  const can=f.hit&&v.me.shield;
- return page({c:'king',win:1,pic:`<div class="royal small"><svg class="cr" aria-hidden="true"><use href="#crown"/></svg>${av(f.king,'mid2')}</div>`,h:f.order?`${nm(f.king)} สั่งว่า`:'จบคืนแล้ว!',b:`${f.order?`<div class="decree pop">${esc(f.order.t)}</div>`:''}${shot}${f.free.length?`<p class="others">ได้รับยกเว้น: ${f.free.map(nm).join(', ')}</p>`:''}${f.safe.length?`<p class="others">ใช้การ์ดป้องกัน: ${f.safe.map(nm).join(', ')}</p>`:''}<button class="tinyScore" data-a="scores">คะแนนทั้งคืน ›</button>`,
-  f:(can?`<button class="mine sh" data-a="send" data-t="shield">${ic('shield','')}ใช้การ์ดป้องกัน รอดไปเลย</button>`:'')+(host?btn('newnight','เริ่มคืนใหม่')+'<button class="alt" data-a="lobby">เล่นต่อ แต้มเดิม</button>':can?'':`<p class="no">${f.hit?'คุณโดน!':'คืนนี้คุณรอด'}</p>`)})}
+ return page({c:'king',win:1,pic:`<div class="royal small"><svg class="cr" aria-hidden="true"><use href="#crown"/></svg>${av(f.king,'mid2')}</div>`,h:f.order?`${nm(f.king)} สั่งว่า`:'จบคืนแล้ว!',b:`${f.order?`<div class="decree pop">${esc(f.order.t)}</div>`:''}${shot}${f.free.length?`<p class="others">ได้รับยกเว้น: ${f.free.map(nm).join(', ')}</p>`:''}${f.safe.length?`<p class="others">ใช้โล่: ${f.safe.map(nm).join(', ')}</p>`:''}<button class="tinyScore" data-a="scores">คะแนนทั้งคืน ›</button>`,
+  f:(can?`<button class="mine sh" data-a="send" data-t="shield">${ic('shield','')}ใช้โล่ รอดไปเลย</button>`:'')+(host?btn('newnight','เริ่มคืนใหม่')+'<button class="alt" data-a="lobby">เล่นต่อ แต้มเดิม</button>':can?'':`<p class="no">${f.hit?'คุณโดน!':'คืนนี้คุณรอด'}</p>`)})}
 const url=()=>base+'#'+V.code;
 function qr(){const q=qrcode(0,'M');q.addData(url());q.make();return `<div class="qr" role="img" aria-label="QR เข้าห้อง ${V.code}">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div>`}
 const gameOptions=v=>`<div class="seg" role="group" aria-label="เลือกเกม" data-many>${Object.keys(G).map(k=>`<button data-a="game" data-v="${k}" aria-pressed="${k===v.game}">${G[k].n}</button>`).join('')}</div>`;
 function lobby(){const v=V,n=v.P.filter(p=>p.on).length,need=v.min-n,h=v.me.host;const ppl=`<div class="row">${v.P.map(p=>h&&!training&&p.id!=v.me.id?`<button class="chip ${p.on?'':'off'}" data-a="kick" data-v="${p.id}" aria-label="${esc(p.n)} แตะเพื่อเอาออก">${av(p)}${esc(p.n)}</button>`:`<span class="chip ${p.on?'':'off'}">${av(p)}${esc(p.n)}${p.id==v.me.id?' (คุณ)':''}</span>`).join('')}</div>`;
- const mode=`<div class="modebox"><div class="seg mode four" role="group" aria-label="เลือกโหมด">${Object.entries(E.MODES).map(([k,l])=>`<button data-a="mode" data-v="${k}" aria-pressed="${k===v.mode}">${l}</button>`).join('')}</div><p>${modeNote(v)}</p></div>`;
+ const mode=levelRow(v.mode);
  const plan=v.night?`<div class="stakes"><span class="x2"><b>ครบ ${v.goal} เกมแล้ว!</b> ดูผลจบคืน หรือเพิ่มจำนวนเกม</span></div>`:stakes(1);
  const goals=`<div class="goalbox"><p><b>คืนนี้เล่นกี่เกม</b>${v.completed?` · จบไป ${v.completed} เกม`:''}</p><div class="seg" role="group" aria-label="คืนนี้เล่นกี่เกม">${v.goals.map(k=>`<button data-a="goal" data-v="${k}" aria-pressed="${k===v.goal}" ${k&&k<=v.completed?'disabled':''}>${k||'เรื่อย ๆ'}</button>`).join('')}</div></div>`;
  const settings=!['word','taboo'].includes(v.game)?'':`<div class="settings">
@@ -345,22 +343,22 @@ function lobby(){const v=V,n=v.P.filter(p=>p.on).length,need=v.min-n,h=v.me.host
   <div class="setting"><b>เวลา <small>นาที</small></b><div class="seg times" role="group" aria-label="เวลาเป็นนาที">${v.times.map(t=>`<button data-a="time" data-v="${t}" aria-pressed="${t===v.askMin}">${t}</button>`).join('')}</div></div>
  </div>`;
  const over=n>v.max;
- const roster=`<div class="roster"><p>ผู้เล่น <b>${n}</b> คน</p>${ppl}</div>`;
+ roomList=ppl.replace('class="row"','class="players"');roomSettings=goals+settings; const roster=`<div class="roomtools"><button data-a="roster">ผู้เล่น ${n} คน ›</button>${h?`<button data-a="setup">ตั้งค่า · ${v.goal?v.goal+" เกม":"ไม่จำกัด"} ›</button>`:""}</div>`;
  const sizes=training?[2,3,4,6,8,12].filter(k=>k>=v.min&&k<=v.max):[];
- const setup=training?`<div class="botsetup"><div><b>จำนวนคนรวมคุณ</b><div role="group" aria-label="จำนวนคนรวมคุณ">${sizes.map(k=>`<button data-a="size" data-v="${k}" aria-pressed="${k===n}">${k}</button>`).join('')}</div></div><small>บอทเล่นและโหวตเอง · มีตัวอย่างคำพูดบนจอ${v.game==='dice'?'<br>เต๋าโกหกเล่นได้สูงสุด 8 คน':''}</small></div>`:'';
+ const setup=training?`<div class="botsetup"><div><b>จำนวนคนรวมคุณ</b><div role="group" aria-label="จำนวนคนรวมคุณ">${sizes.map(k=>`<button data-a="size" data-v="${k}" aria-pressed="${k===n}">${k}</button>`).join('')}</div></div></div>`:'';
  const selected=`<button class="selected" data-a="games">${ic(v.game,'')}<span><b>${G[v.game].n}</b><small>${DESC[v.game][0]}</small></span><em>เปลี่ยนเกม ›</em></button>`;
  const invite=`<div class="invite">${training?'':qr()}<div><p>สแกน QR เข้าห้อง</p><p class="dim">หรือใช้รหัสห้อง</p><strong class="bigcode">${v.code}</strong><button class="share" data-a="share">ส่งลิงก์ห้อง</button></div></div>`;
  const lessons=`<div class="lessons">${[['bomb','ลองระเบิดเวลา'],['duck','ลองใครเนียน 4 คน'],['spy','ลองสายลับ']].filter(([k])=>k!==v.game||k==='duck'&&n!==4).map(([k,t])=>`<button data-a="lesson" data-v="${k}">${t}</button>`).join('')}</div>`;
  if(h)return page({h:training?'ลองเล่นกับบอท':'ชวนเพื่อนเข้าห้อง',
-  b:`${selected}${training?lessons+setup:invite}${plan}${mode}<details class="rules setup"><summary>ตั้งค่า · ${v.goal?`คืนนี้ ${v.goal} เกม`:'เล่นเรื่อย ๆ'}${settings?` · ${v.askMin} นาที`:''}</summary>${goals}${settings}</details>${roster}`,
+  b:`${selected}${training?lessons+setup:invite}${plan}${mode}${roster}`,
   f:v.night?btn('finale','ดูผลจบคืน'):need>0?`<p class="no" role="status">รอเพื่อนอีก ${need} คน</p>`:over?`<p class="no" role="status">${G[v.game].n}เล่นได้สูงสุด ${v.max} คน ลองเลือกเกมอื่น</p>`:btn('brief',`เริ่ม${v.final?'เกมสุดท้าย':v.completed?nth():'เกม'} · ${n} คน`)});
- return page({pic:ic(v.game,'pic sm'),h:G[v.game].n,p:`ห้อง ${esc(v.code)} · ${DESC[v.game][0]}<br><b>${v.night?'ครบทุกเกมแล้ว':nth()}</b>`,b:`${plan}${v.mode!=='fun'?`<div class="modebox"><p>${modeNote(v)}</p></div>`:''}${guide(v.game)}${roster}`,f:`<p class="no">รอ ${esc(v.host)} กดเริ่มเกม</p>`})
+ return page({pic:ic(v.game,'pic sm'),h:G[v.game].n,p:`ห้อง ${esc(v.code)} · ${DESC[v.game][0]}<br><b>${v.night?'ครบทุกเกมแล้ว':nth()}</b>`,b:`${plan}${mode}${guide(v.game)}${roster}`,f:`<p class="no">รอ ${esc(v.host)} กดเริ่มเกม</p>`})
 }
-const MODE={fun:'เล่นเอาแต้มอย่างเดียว ไม่มีใครต้องดื่ม',kid:'สบาย ๆ จบเกมสุ่มคนแพ้ 1 คน ดื่ม 1 ช็อต',tipsy:'ระหว่างเกมไม่มีใครดื่ม จบเกมคนแพ้ดื่มทุกคน คนละ 1 ช็อต',devil:'พลาดเมื่อไหร่ ดื่มเมื่อนั้น ครั้งละ 1 ช็อต'};
+
 const SIP={bomb:'ระเบิดบึ้มคามือ',taboo:'หลุดพูดคำต้องห้ามทุกครั้ง',dice:'เสียเต๋าทุกครั้ง',poker:'สู้แล้วแพ้ หมอบ 2 ตาติด และคนชิปน้อยสุดตอนจบ',duck:'ฝั่งแพ้ทุกคน และคนโหวตผิดตัว',spy:'ฝั่งแพ้ทุกคน และคนโหวตผิดตัว',word:'ฝั่งแพ้ทุกคน คนโหวตผิดตัว และทั้งวงถ้าทายคำไม่ได้',wolf:'คนที่โหวตชาวบ้านออก และฝั่งแพ้ทุกคน'};
 /* ขี้เมา: ใครนับเป็นคนแพ้ */
 const DRINK={bomb:'ทุกคนที่โดนบึ้ม คนละ 1 ช็อต',taboo:'คนที่หัวใจหมดหรือเหลือน้อยสุด คนละ 1 ช็อต',dice:'คนที่เต๋าหมดก่อน 1 ช็อต',poker:'คนชิปน้อยสุด ถ้าเท่ากันดื่มทุกคน',duck:'ฝั่งแพ้ทั้งฝั่ง คนละ 1 ช็อต',spy:'ฝั่งแพ้ทั้งฝั่ง คนละ 1 ช็อต',word:'ฝั่งแพ้ทั้งฝั่ง ถ้าทายคำไม่ได้ดื่มทั้งวง',wolf:'ฝั่งแพ้ทั้งฝั่ง คนละ 1 ช็อต'};
-const modeNote=v=>v.mode==='fun'?MODE.fun:v.mode==='kid'?MODE.kid:(v.mode==='tipsy'?`จบเกมแล้วดื่ม: ${DRINK[v.game]}`:`ดื่มทันทีที่พลาด: ${SIP[v.game]}`)+(training?'<br>ซ้อมอยู่ ไม่ต้องดื่มจริง':'');
+
 const LOSE={bomb:'ระเบิดบึ้มคามือ (เล่น 2 คน ต้องโดน 2 ครั้ง)',taboo:'หัวใจหมดก่อน หรือเหลือน้อยสุดตอนหมดเวลา',dice:'เต๋าหมดก่อนเพื่อน',poker:'ชิปน้อยสุดตอนจบ',duck:'ฝั่งของคุณโดนจับ หรือจับผิดตัว',spy:'ฝั่งของคุณโดนจับ หรือจับผิดตัว',word:'ทายคำไม่ได้ หรือโหวตผิดตัว',wolf:'ฝั่งของคุณหมดก่อน'};
 const POINT=k=>['bomb','taboo','dice','poker'].includes(k)?k==='bomb'?'รอด 3 · แพ้ 0':'ชนะ 3 · รอด 1 · แพ้ 0':'ฝั่งชนะ 3 · ฝั่งแพ้ 0 · โหวตถูกบวก 1';
 const GUIDE={
@@ -375,8 +373,8 @@ const GUIDE={
 };
 function guide(k){
  const g=GUIDE[k];
- return `<div class="guide3" style="--c:var(--${k})"><ol>${g.slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ol><p class="losewhen"><b>แพ้เมื่อ</b>${LOSE[k]}<br><small>แต้ม · ${POINT(k)}</small></p><p><b>ตัวอย่าง</b> ${g[3]}</p>
- <details class="rules"><summary>ดูกติกาเต็ม</summary><p>${RULE[k]}</p></details></div>`;
+ return `<div class="guide3" style="--c:var(--${k})"><ol>${g.slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ol><p><b>ตัวอย่าง</b> ${g[3]}</p>
+ <button class="minor" data-a="rules" data-v="${k}">ดูกติกาเต็ม ›</button></div>`;
 }
 function spoken(v){
  if(!training||!v)return '';
@@ -400,41 +398,132 @@ const RULE={
  dice:'ทุกคนมีเต๋าที่เห็นคนเดียว ผลัดกันบอกว่า “เต๋าทุกคนรวมกันมีเลขนี้อย่างน้อยกี่ลูก” คนถัดไปต้องบอกให้สูงกว่า ระหว่างนั้นใครก็กดจับโกหกได้ ใครกดก่อนได้จับ แล้วเปิดเต๋านับ ถ้ามีไม่ถึง คนบอกเสียเต๋า 1 ลูก ถ้ามีครบ คนจับเสียเอง ใครเต๋าหมดก่อนแพ้ คนที่เหลือมากสุดชนะ',
  poker:'คุณเห็นไพ่ของทุกคนยกเว้นของตัวเอง ไพ่มีเลข 1–12 คุยหลอกกันได้ แล้วเลือกสู้หรือหมอบ หมอบเสีย 1 ชิป สู้แล้วแพ้เสีย 3 ชิป ไพ่สูงสุดที่สู้ได้ชิปที่ทุกคนเสีย เล่น 5 ตา ชิปมากสุดชนะ น้อยสุดแพ้'
 };
-const scoring=()=>`<details class="rules"><summary>คิดคะแนนยังไง</summary>
+const scoring=()=>`<div class="pages instructions" data-limit="3">
  <p>ทีมชนะได้คนละ <b>3 แต้ม</b> แม้ถูกคัดออกระหว่างตา</p>
  <p>โบนัส <b>+1 ต่อตา</b> เมื่อโหวตถูกตัว แม้ทีมจะแพ้ นับเฉพาะรอบตัดสินของแต่ละครั้งที่โหวต</p>
  <p>ฝ่ายที่ต้องซ่อนตัวได้ <b>+1</b> เมื่อชนะโดยไม่มีใครโหวตจับได้เลย หรือเป็นสายลับที่ทายสถานที่ถูก</p>
  <p>ระเบิดเวลา คำต้องห้าม เต๋าโกหก ไพ่ใบเดียว แบ่งเป็น <b>ชนะ 3 · รอด 1 · แพ้ 0</b> ไม่มีโบนัส ถ้าเท่ากันหมดถือว่าเสมอ ไม่มีใครได้แต้ม</p>
- <p>ชนะครบ 2 เกม ได้ <b>การ์ดป้องกัน</b> 1 ใบ ถือได้ใบเดียว ใช้แทนการดื่มหรือไม่รับคำสั่งพระราชา</p>
+ <p>ชนะครบ 2 เกม ได้ <b>โล่</b> 1 ใบ ถือได้ใบเดียว ใช้แทนการดื่มหรือไม่รับคำสั่งพระราชา</p>
  <p><b>ค่าหัวที่ 1</b> ถ้าที่ 1 แพ้เกมไหน คนชนะเกมนั้นได้เพิ่มคนละ 1 แต้ม (เล่น 3 คนขึ้นไป และมีที่ 1 คนเดียว)</p>
- <p><b>ที่โหล่</b> ทุก 3 เกมได้การ์ดป้องกันฟรี 1 ใบ · <b>เกมสุดท้าย</b> แต้มคูณ 2</p>
+ <p><b>ที่โหล่</b> ทุก 3 เกมได้โล่ฟรี 1 ใบ · <b>เกมสุดท้าย</b> แต้มคูณ 2</p>
  <p><b>จบคืน</b> ที่ 1 เป็นราชาประจำคืน สั่งได้ 1 ข้อ ที่ 2 และ 3 ได้รับยกเว้น (ไม่ถึง 5 คน ยกเว้นแค่ที่ 2) ที่โหล่ลากเพื่อน 1 คนมาโดนด้วยกัน แต้มเท่ากันดูจำนวนเกมที่ชนะ</p>
  <p>ไม่มีใครชนะหรือหยุดเกมกลางคัน ไม่ได้แต้มและไม่นับเป็น 1 เกม คนมาทีหลังเริ่มเท่าแต้มต่ำสุดในห้อง</p>
- <p>เปลี่ยนเกมในห้องเดิมได้ แต้มเท่ากันได้อันดับเดียวกัน ออกจากห้องแล้วแต้มจะหาย</p></details>`;
+ <p>เปลี่ยนเกมในห้องเดิมได้ แต้มเท่ากันได้อันดับเดียวกัน ออกจากห้องแล้วแต้มจะหาย</p></div>`;
+
+// Fixed playfield. Keep the timer and actions outside the changing part of the screen.
+let currentPage={},pageKey='',frame=0;
+function pageLists(root,modal){
+ const stamp=(V?.code||'')+'|'+key+'|'+scr;
+ if(stamp!==pageKey){currentPage={};pageKey=stamp}
+ root.querySelectorAll('.pick,.pages,.lives,.players').forEach((list,i)=>{
+  const id=(modal?'d':'s')+i,items=[...list.children],count=items.length;
+  const compact=viewport()<650;
+  let size=Number(list.dataset.limit)||(list.matches('.pages')?6:12);
+  if(compact)size=Math.max(3,size-(size>6?4:2));
+  if(list.matches('.fw'))size=count||1;
+  if(list.matches('.pick')&&list.closest('.mid:has(.orders)'))size=compact?4:8;
+  let at=modal?+(list.dataset.at||0):currentPage[id]||0;
+  const nav=list.nextElementSibling?.classList.contains('pager')?list.nextElementSibling:document.createElement('nav');
+  nav.className='pager';
+  function update(){
+   const n=Math.ceil(count/size);
+   at=Math.min(at,Math.max(0,n-1));
+   if(modal)list.dataset.at=at;else currentPage[id]=at;
+   items.forEach((el,j)=>el.hidden=Math.floor(j/size)!==at);
+   if(n<2){nav.remove();return}
+   list.after(nav);
+   nav.innerHTML=`<button aria-label="ก่อนหน้า" ${at?'':'disabled'}>‹</button><span>${at*size+1}–${Math.min(count,(at+1)*size)} จาก ${count}</span><button aria-label="ถัดไป" ${at+1<n?'':'disabled'}>›</button>`;
+   nav.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{at+=j?1:-1;update();fit(root,modal,true)});
+  }
+  update();
+ });
+}
+const viewport=()=>Math.round(Math.min(innerHeight,window.visualViewport?.height||innerHeight));
+function fit(root,modal=false,paged=false){
+ if(!root||modal&&!dlg.open||!modal&&scr==='home')return;
+ root.style.zoom='';
+ root.classList.remove('dense');
+ if(!paged)pageLists(root,modal);
+ const limit=modal?viewport()-24:app.clientHeight;
+ if(limit<40)return;
+ const height=()=>modal?root.offsetHeight:root.scrollHeight;
+ if(height()>limit+1)root.classList.add('dense');
+ // A last fit pass for very short screens, larger system fonts or long nicknames.
+ let z=1;
+ for(let i=0;i<4&&height()*z>limit+1;i++){
+  z=Math.max(.1,Math.min(z-.01,(limit-3)/height()));
+  root.style.zoom=z;
+ }
+ if(modal)dlg.scrollTop=0;
+}
+function layout(){
+ document.body.style.setProperty('--screen',viewport()+'px');
+ document.body.classList.toggle('practiceView',training);
+ fit(app.firstElementChild);
+ if(dlg.open)fit(dlg,true);
+}
+function resizeGame(){cancelAnimationFrame(frame);frame=requestAnimationFrame(layout)}
+addEventListener('resize',resizeGame);window.visualViewport?.addEventListener('resize',resizeGame);
+document.fonts?.ready.then(resizeGame);
+document.fonts?.addEventListener('loadingdone',resizeGame);
+const levels={
+ fun:['ไม่ดื่ม','เก็บแต้มอย่างเดียว','#9edcce'],
+ kid:['เบา','จบเกม สุ่มผู้แพ้ 1 คน','#aeda77'],
+ tipsy:['กลาง','จบเกม ผู้แพ้ทุกคน','#ffbf64'],
+ devil:['หนัก','พลาดเมื่อไหร่ โดนทันที','#ff837d']
+};
+function meter(k){
+ const n=Object.keys(levels).indexOf(k);
+ return `<span class="meter" aria-label="ระดับ ${n} จาก 3">${[1,2,3].map(i=>`<i class="${i<=n?'lit':''}"></i>`).join('')}</span>`
+}
+function levelRow(k,select=false,active=false){
+ const [name,hint,color]=levels[k];
+ return `<button class="levelRow" style="--tone:${color}" data-a="${select?'mode':'modes'}" data-v="${k}" ${select?`aria-pressed="${active}"`:''}>
+ ${meter(k)}<span><b>${select?'':'โหมด '}${name}</b><small>${hint}</small></span><strong>${select?active?'✓':'':'›'}</strong></button>`
+}
+const closeRow=(a='close',label='กลับ')=>`<div class="b"><button data-a="${a}">${label}</button></div>`;
+function modePicker(m){
+ const v=V,host=v.me.host&&v.ph==='lobby';
+ const note={fun:'ไม่มีการดื่ม',kid:'สุ่มจากผู้แพ้ที่ดื่มน้อยสุด',tipsy:DRINK[v.game],devil:SIP[v.game]}[m];
+ show(`<h2>${host?'เลือกโหมด':'ระดับการดื่ม'}</h2>
+ <div class="levelsList">${Object.keys(levels).map(k=>levelRow(k,true,k===m)).join('')}</div>
+ <div class="modeInfo"><b>${G[v.game].n} · ${levels[m][0]}</b><p>${note}</p>
+ ${m==='fun'?'':`<p>ครั้งละ 1 ช็อต · ${m==='devil'?`ไม่เกิน ${v.cap} ต่อคนต่อเกม`:'คนละไม่เกิน 1 ต่อเกม'} · พัก 1 นาที</p><small>${training?'ซ้อมเท่านั้น ไม่ต้องดื่ม':'ข้ามได้ · ใช้น้ำเปล่าได้ · แอลกอฮอล์ 20+ · ขับรถไม่ดื่ม'}</small>`}</div>
+ <div class="b horizontal"><button data-a="close">กลับ</button>${host?`<button class="go" data-a="bar" data-v="${m}">ใช้โหมด${levels[m][0]}</button>`:''}</div>`)
+}
+function shieldText(v){
+ if(v.me.shield)return v.ph==='result'&&(v.gift?.id===v.me.id||v.lucky?.some(p=>p.id===v.me.id))?'ได้โล่ใหม่ · 1 ใบ':'มีโล่ 1 ใบ';
+ if(v.tick?.some(p=>p.id===v.me.id&&p.kind==='card')||v.safe?.some(p=>p.id===v.me.id))return 'ใช้โล่แล้ว';
+ return v.me.near?'ชนะอีก 1 เกมได้โล่':'ยังไม่มีโล่';
+}
+const shieldTag=(v,short=false)=>`<button class="myshield ${v.me.shield?'ready':''}" data-a="shield" aria-label="${shieldText(v)}">${ic('shield','')}${short?+v.me.shield:shieldText(v)}</button>`;
+function personal(v){
+ const p=v.P.find(p=>p.id===v.me.id);
+ return `<div class="personal">${shieldTag(v)}<button data-a="scores">${p.gain!=null?`<b>+${p.gain}</b> · `:''}รวม ${p.s} แต้ม ›</button></div>`;
+}
+let roomList='',roomSettings='',roundMore='';
 function standings(v){
  const rows=[...v.P].sort((a,b)=>b.s-a.s),me=rows.find(p=>p.id===v.me.id);
  const rank=p=>v.completed?rows.findIndex(x=>x.s===p.s)+1:'–';
  return `<section class="board">
-  <div class="boardhead"><h2>คะแนนรวม</h2><span>${v.completed}${v.goal?' จาก '+v.goal:''} เกม · ${training?'ห้องซ้อม':'ห้อง '+v.code}</span></div>
-  <div class="stats"><div>อันดับของคุณ<b>${rank(me)}</b></div><div>ชนะ<b>${me.wins}<small> / ${me.played}</small></b></div><div>แต้มรวม<b>${me.s}</b></div></div>
-  <p class="guide">แตะชื่อเพื่อดูแต้มแยกตามเกม</p>
-  ${rows.map(p=>`<details class="player ${p.id===me.id?'self':''}"><summary>
-   <span class="rank ${rank(p)===1?'first':''}">${rank(p)}</span>${av(p)}
-   <span class="nick">${esc(p.n)}${p.id===me.id?' <small>(คุณ)</small>':''}${p.id===v.king?.id?ic('crown','badge'):''}${p.sh?ic('shield','badge'):''}</span>
-   ${p.gain!=null?`<span class="gain" aria-label="ตานี้ได้ ${p.gain} แต้ม">+${p.gain}</span>`:''}<b aria-label="รวม ${p.s} แต้ม">${p.s}</b></summary>
-   <div class="split">${Object.keys(G).map(k=>`<span>${G[k].n}<b>${p.by[k]}</b></span>`).join('')}${p.head?`<span>แต้มตั้งต้น<b>${p.head}</b></span>`:''}</div>
-   <p>ชนะ ${p.wins} จาก ${p.played} ตา${p.bonus?` · โบนัส ${p.bonus}`:''}${p.hunt?' · ล้มที่ 1':''}</p>
-  </details>`).join('')}${scoring()}</section>`
+ <div class="boardhead"><h2>คะแนนรวม</h2><span>${v.completed}${v.goal?' / '+v.goal:''} เกม</span></div>
+ <div class="myrank">${shieldTag(v)}<span>ที่ ${rank(me)} · ${me.s} แต้ม</span></div>
+ <p class="guide">แตะชื่อดูแต้มแต่ละเกม</p>
+ <div class="pages">${rows.map(p=>`<button class="ranking ${p.id===me.id?'self':''}" data-a="profile" data-v="${p.id}">
+ <span class="rank">${rank(p)}</span>${av(p)}<span class="nick">${esc(p.n)}${p.id===me.id?' (คุณ)':''}</span>${p.id===v.king?.id?ic('crown','badge'):''}${p.sh?ic('shield','badge'):''}
+ <small>${p.gain!=null?'+'+p.gain:''}</small><b>${p.s}</b></button>`).join('')}</div>
+ <button class="minor" data-a="points">วิธีคิดคะแนน ›</button></section>`
 }
+
 let revealed=null;
 function result(){const v=V,g=v.game,t=v.side=='town';
  const fresh=revealed!==v.no;revealed=v.no;
  const wn=names(v.bad.map(x=>x.n)),small=v.small,tie=v.side=='none',low=v.lose.some(p=>p.id==v.me.id),sm=tie?'เสมอ ไม่มีใครแพ้!':!v.me.in?'จบเกม!':v.win?'คุณชนะ!':low?'คุณแพ้!':'คุณรอด!',H={bomb:sm==='คุณชนะ!'?'คุณรอดระเบิด!':sm,dice:sm,poker:sm,taboo:sm,duck:t?'จับคนเนียนได้!':'คนเนียนรอด!',spy:t?'จับสายลับได้!':'สายลับชนะ!',word:v.side=='none'?'ไม่มีใครเดาคำได้':t?'จับ Insider ได้!':'Insider รอด!',wolf:t?'ชาวบ้านชนะ!':'หมาป่าชนะ!'}[g];
  const num=({dice:p=>(v.dice.find(x=>x.id==p.id)?.k??0)+' ลูก',poker:p=>(v.pk.find(x=>x.id==p.id)?.chips??0)+' ชิป',taboo:p=>{const n=v.tb.w.find(x=>x.id==p.id)?.hp??0;return '<i class="hearts">'+'♥'.repeat(n)+'<i>'+'♥'.repeat(3-n)+'</i></i>'},bomb:()=>''})[g];
- const grp=(k,l,a)=>{const pt=a.length?v.P.find(p=>p.id==a[0].id)?.gain??0:0;return a.length?`<div class="grp ${k}"><p><b>${l}</b><em>+${pt}</em></p><div class="row">${a.map(p=>`<span class="chip">${av(p)}${p.id==v.me.id?'คุณ':esc(p.n)} <small>${num(p)}</small></span>`).join('')}</div></div>`:''};
+ const grp=(k,l,a)=>{const pt=a.length?v.P.find(p=>p.id==a[0].id)?.gain??0:0;return a.length?`<div class="grp ${k}"><p><b>${l}</b><em>+${pt}</em></p><div class="row">${a.slice(0,4).map(p=>`<span class="chip">${av(p)}${p.id==v.me.id?'คุณ':esc(p.n)} <small>${num(p)}</small></span>`).join('')}${a.length>4?`<small>+${a.length-4} คน</small>`:''}</div></div>`:''};
  const ids=new Set([...v.winners,...v.lose].map(p=>p.id)),mid=small?({dice:v.dice,poker:v.pk,taboo:v.tb?.w,bomb:v.hp}[g]||[]).filter(p=>!ids.has(p.id)):[];
  const A=small?tie?grp('live','เสมอกันทั้งวง',mid):grp('win','ชนะ',v.winners)+grp('live','รอด',mid)+grp('lost','แพ้',v.lose):'';
- const self=v.P.find(p=>p.id===v.me.id);
+
  const voice=({spy:'สายลับ',word:'Insider',wolf:'หมาป่า',duck:'คนเนียน'})[g];
  const faces=`<div class="duo">${v.bad.map(x=>av(x,'mid2')).join('')}</div>`;
  const identity=`<div class="identity">${faces}<small>${voice}คือ</small><strong>${wn}</strong></div>`;
@@ -442,13 +531,16 @@ function result(){const v=V,g=v.game,t=v.side=='town';
    voice?`${identity}<div class="where">${g==='spy'?'สถานที่จริง · '+esc(v.place)+(v.said?'<br>สายลับทายว่า '+esc(v.said):''):g==='word'?'คำลับ · '+esc(v.word)+'<br>ผู้นำ · '+esc(v.ansN):names(v.sp||[])}</div>`:
    `<div class="groups">${A}</div>`;
  const after=v.me.host&&v.heirs?`<button class="crownbtn" data-a="send" data-t="king">${ic('crown','')}สุ่มพระราชา</button>`:'';
- const gift=v.lucky?`<p class="others lk">${ic('shield','')}<span>${names(v.lucky.map(p=>p.id===v.me.id?'คุณ':p.n))} ได้การ์ดป้องกัน</span></p>`:v.me.near&&v.me.in&&v.win?`<p class="others lk">${ic('shield','')}<span>ชนะอีก 1 เกม ได้การ์ดป้องกัน</span></p>`:'';
+ const gift=v.lucky?`<p class="others lk">${ic('shield','')}<span>${names(v.lucky.map(p=>p.id===v.me.id?'คุณ':p.n))} ได้โล่</span></p>`:v.me.near&&v.me.in&&v.win?`<p class="others lk">${ic('shield','')}<span>ชนะอีก 1 เกม ได้โล่</span></p>`:'';
  const next=v.nextRule?`<p class="rulebar">${ic('crown','')}<span>${esc(v.nextRule)}</span></p>`:'',water=v.mode!=='fun'&&v.completed%3===0?'<p class="others">ครบ 3 เกมแล้ว พักดื่มน้ำเปล่ากันก่อน</p>':'';
- const drama=v.hunted||v.final?`<div class="stakes">${v.hunted?`<span>${ic('crown','')}<b>ล้มที่ 1 สำเร็จ!</b> คนชนะได้เพิ่มคนละ ${v.final?2:1}</span>`:''}${v.final?`<span class="x2"><b>${v.night?'เกมสุดท้าย แต้มคูณ 2 แล้ว':'เสมอ! เล่นเกมตัดสินกันใหม่'}</b></span>`:''}</div>`:'',help=v.gift?`<p class="others lk">${ic('shield','')}<span>${v.gift.id==v.me.id?'คุณ':esc(v.gift.n)} แต้มรั้งท้าย ได้การ์ดป้องกันฟรี</span></p>`:'';
- const score=`<button class="tinyScore" data-a="scores">${self.gain!=null?esc(self.n)+' +'+self.gain+' · ':''}คะแนนรวม ›</button>`;
+ const drama=v.hunted||v.final?`<div class="stakes">${v.hunted?`<span>${ic('crown','')}<b>ล้มที่ 1 สำเร็จ!</b> คนชนะได้เพิ่มคนละ ${v.final?2:1}</span>`:''}${v.final?`<span class="x2"><b>${v.night?'เกมสุดท้าย แต้มคูณ 2 แล้ว':'เสมอ! เล่นเกมตัดสินกันใหม่'}</b></span>`:''}</div>`:'',help=v.gift?`<p class="others lk">${ic('shield','')}<span>${v.gift.id==v.me.id?'คุณ':esc(v.gift.n)} แต้มรั้งท้าย ได้โล่ฟรี</span></p>`:'';
+
+ const roster=[...v.P].filter(p=>p.gain!=null||ids.has(p.id)||mid.some(m=>m.id===p.id));
+ roundMore=`<div class="pages report" data-limit="5">${roster.map(p=>`<p>${av(p)}<span>${esc(p.n)}${p.sh?ic('shield','badge'):''}</span>${num?num(p):''} · ${tie?'เสมอ':v.winners.some(x=>x.id===p.id)?'ชนะ':v.lose.some(x=>x.id===p.id)?'แพ้':'รอด'} +${p.gain||0}</p>`).join('')}${gift}${help}${v.tally.length?`<p>ผลโหวต · ${v.tally.map(([n,c])=>esc(n)+' '+c).join(' · ')}</p>`:''}</div>`;
+ const score=`${personal(v)}<button class="minor" data-a="report">ผลทุกคน${v.tally.length?' · ผลโหวต':''} ›</button>`;
  const again=v.goal&&v.completed===v.goal-1?'เล่นเกมสุดท้าย ×2':'เล่นอีกเกม',footer=v.night?v.me.host?btn('finale','ดูผลจบคืน')+'<button class="alt" data-a="lobby">เพิ่มจำนวนเกม เล่นต่อ</button>':`<p class="no">รอ ${esc(v.host)} ประกาศผลจบคืน</p>`:v.me.host?(after?`<div class="replay">${after}${btn('again',again)}</div>`:btn('again',again))+'<button class="alt" data-a="lobby">เปลี่ยนเกม · เก็บแต้มต่อ</button>':`<p class="no">รอเจ้าห้องเริ่ม${nth()}</p>`;
  return page({own:1,win:v.me.in&&v.win,h:voice?({duck:t?'จับคนเนียนได้!':'คนเนียนรอด!',spy:!t?(v.said?'ทายถูก พลิกชนะ!':'สายลับรอด!'):'จับสายลับได้!',word:v.side==='none'?'หมดเวลา!':t?'จับ Insider ได้!':'Insider รอด!',wolf:H}[g]):H,
-  b:`${drama}${small?ticket():''}<section class="bigReveal ${fresh?'':'seen'}">${answer}</section>${small?'':ticket()}${gift}${help}${score}${next}${water}${v.tally.length?`<details class="tally"><summary>ผลโหวต</summary>${v.tally.map(([n,c])=>esc(n)+' '+c).join(' · ')}</details>`:''}`,f:footer})
+  b:`${drama}<section class="bigReveal ${fresh?'':'seen'}">${answer}</section>${ticket()}${score}${next}${water}`,f:footer})
 }
 
 /* ---------- หน้าก่อนเข้าเกม ---------- */
@@ -464,39 +556,43 @@ const S={load:()=>'<div class="s"><div class="mid"><h1>กำลังเข้�
  wake:()=>`<div class="s"><div class="mid">${ic('zzz')}<h1 tabindex="-1">${navigator.onLine?'กำลังปลุกเกม...':'ไม่มีเน็ต'}</h1><p class="dim">${navigator.onLine?'ไม่มีคนเล่นมาสักพัก รอประมาณ 1 นาที เดี๋ยวเข้าเอง':'ต่อเน็ตแล้วเกมจะเข้าเอง'}</p><button class="go" data-a="bots">ลองเล่นกับบอท</button></div></div>`,
  code:()=>page({back:1,h:'ใส่รหัส 4 หลัก',p:'ดูรหัสบนจอของคนสร้างห้อง',b:`<input id="code" class="code" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="รหัสห้อง 4 หลัก" placeholder="0000" value="${esc(code)}">`,f:btn('tocode','ต่อไป')}),
  name:()=>page({back:1,act:0,pic:code?'':ic(want),h:'ชื่อเล่นของคุณ',p:code?`กำลังเข้าห้อง ${esc(code)}`:`สร้างห้อง · ${G[want].n}`,b:`<input id="name" maxlength="12" autocomplete="nickname" aria-label="ชื่อเล่น" placeholder="พิมพ์ชื่อเล่น" value="${esc(ls.get('name')||'')}">`,f:btn('enter',code?'เข้าห้อง':online?'สร้างห้อง':'ลองเล่นกับบอท')})};
-function draw(){if(held){dirty=true;return}dirty=false;const f=document.activeElement?.dataset?.v,y=scrollY,settingsOpen=$('.setup[open]');app.innerHTML=scr=='game'?game():S[scr]();app.style.height='100%';if(settingsOpen&&$('.setup'))$('.setup').open=true;scrollTo(0,y);clock();
- if(scr=='name'||scr=='code')$('input')?.focus();else if(f)app.querySelector(`[data-v="${CSS.escape(f)}"]`)?.focus({preventScroll:true})}
-function clock(){const el=$('#clk');if(el&&deadline){const s=Math.max(0,Math.ceil((deadline-Date.now())/1000));el.textContent=s>=60?`${s/60|0}:${String(s%60).padStart(2,'0')}`:s;el.classList.toggle('low',s<=10)}const ct=$('#ct');if(ct&&V?.chats){const x=topicNow();if(ct.textContent!=x)ct.textContent=x}const fc=$('#fc');if(fc&&Date.now()-slow>15000)fc.hidden=false}
+function draw(){if(held){dirty=true;return}dirty=false;const f=document.activeElement?.dataset?.v;document.body.classList.toggle('fixedGame',scr!=='home');
+ app.dataset.phase=V?.ph||scr;app.dataset.game=V?.game||'';
+ app.style.height=scr==='home'?'100%':'';app.innerHTML=scr==='game'?game():S[scr]();if(scr!=='home')scrollTo(0,0);clock();layout();
+ if(dlg.open&&['setup','roster','scores','bill','report'].includes(dlg.dataset.k)){
+  const at=dlg.querySelector('[data-at]')?.dataset.at;
+  A[dlg.dataset.k]();
+  const list=dlg.querySelector('[data-at]');
+  if(at&&list){list.dataset.at=at;fit(dlg,true)}
+ }
+ if(scr=='name'||scr=='code')$('input')?.focus();else if(f&&!dlg.open)app.querySelector(`[data-v="${CSS.escape(f)}"]`)?.focus({preventScroll:true})}
+function clock(){const el=$('#clk');if(el&&deadline){const s=Math.max(0,Math.ceil((deadline-Date.now())/1000));el.textContent=s>=60?`${s/60|0}:${String(s%60).padStart(2,'0')}`:s;el.classList.toggle('low',s<=10)}const ct=$('#ct');if(ct&&V?.chats){const x=topicNow();if(ct.textContent!=x){ct.textContent=x;resizeGame()}}const fc=$('#fc');if(fc&&fc.hidden&&Date.now()-slow>15000){fc.hidden=false;resizeGame()}}
 setInterval(clock,300);
 let lotN=0,lotOn=false;setInterval(()=>{const k=lotLeft();if(k>0){lotOn=true;const e=$('#lot');if(e){const p=V.lot[lotN++%V.lot.length];e.innerHTML=av(p,'mid2')+`<b>${esc(p.n)}</b>`;beep(380+lotN%9*30,.04)}}else if(lotOn){lotOn=false;if(V?.ph=='result'){const m=V.tick?.find(t=>t.id==V.me.id&&t.kind=='drink');if(m)blast(true);else ding();last='';draw()}}},110);
 
 /* ---------- ปุ่ม ---------- */
 const send=async a=>{if(busy)return;busy=true;try{await net.act({...a,n:V.no})}catch(e){e.gone?bye('ห้องนี้ปิดไปแล้ว'):toast(e.message=='Failed to fetch'?'เน็ตหลุด ลองกดอีกที':e.message)}busy=false};
-const show=(h,k='')=>{dlg.innerHTML=h;dlg.dataset.k=k;if(!dlg.open)dlg.showModal()};
+const show=(h,k='')=>{dlg.innerHTML=h;dlg.dataset.k=k;if(!dlg.open)dlg.showModal();fit(dlg,true);resizeGame()};
 
-const HOW=()=>`<h2>วิธีเล่น</h2>
- <p class="intro">เลือกเกมแล้วสร้างห้อง ให้เพื่อนสแกน QR หรือใส่รหัส 4 หลัก พอครบแล้วให้เจ้าห้องกดเริ่ม</p>
- <div class="how">${Object.keys(G).map(k=>`<div style="--c:var(--${k})">${ic(k,'')}<p><b>${G[k].n}</b>${RULE[k]}</p></div>`).join('')}
- <div style="--c:var(--king)">${ic('crown','')}<p><b>พระราชา</b>จบเกมแล้วเจ้าห้องกดสุ่ม 1 คนจากคนชนะ ให้ออกคำสั่ง 1 ข้อ บางข้อเปลี่ยนกติกาตาหน้า เช่น บัดดี้นรก หรือการ์ดสะท้อน</p></div>
- <div style="--c:#4aa8ff">${ic('shield','')}<p><b>การ์ดป้องกัน</b>ชนะครบ 2 เกมได้ 1 ใบ ใช้แทนการดื่ม 1 ครั้ง หรือไม่รับคำสั่งพระราชา</p></div>
- <div style="--c:#f5b958">${ic('glass','')}<p><b>วงเหล้า</b>เด็กน้อย: ${MODE.kid}<br>ขี้เมา: ${MODE.tipsy}<br>ปีศาจร้าย: ${MODE.devil} ไม่เกิน 3 ต่อเกม เพิ่งดื่มไปได้พัก 1 นาที<br>แก้วใครแก้วมัน ไม่ต้องเป็นเหล้าก็ได้ ข้ามได้เสมอ</p></div></div>
- ${scoring()}<div class="b"><button class="go" data-a="close">เข้าใจแล้ว</button></div>`;
+const HOW=()=>`<h2>วิธีเล่น</h2><div class="pick">${Object.keys(G).map(k=>`<button data-a="rules" data-v="${k}">${G[k].n}</button>`).join('')}</div>
+ <div class="instructions"><p>พระราชา · สุ่มผู้ชนะ 1 คนมาสั่งเพื่อนหลังจบเกม</p><p>ชนะครบ 2 เกม ได้โล่ 1 ใบ</p></div><div class="roomtools"><button data-a="points">คะแนน</button><button data-a="modes">โหมด</button></div>${closeRow()}`;
+
 const A={
  games(){show(`<h2>เลือกเกม</h2><div class="b">${gameOptions(V)}<button data-a="close">กลับ</button></div>`)},
  lesson(b){send({t:'lesson',v:b.dataset.v})},
  brief(){
   if(V.ph!=='lobby'||!V.me.host)return;
   const g=V.game;if(briefed.has(g))return send({t:'start'}); // อ่านไปแล้ว เริ่มได้เลย
-  show(`<small class="eyebrow">${G[g].n} · ก่อนเริ่มเกม</small><h2>${training?'ลองเล่นตาม 3 ข้อนี้':'อ่านให้เพื่อนฟัง'}</h2>${stakes(1)}${guide(g)}<div class="b"><button class="go" data-a="begin" data-v="${g}">เข้าใจแล้ว เริ่มเลย</button><button data-a="close">กลับห้อง</button></div>`);dlg.scrollTop=0
+  show(`<small class="eyebrow">${G[g].n} · ก่อนเริ่มเกม</small><h2>${training?'ลองเล่นตาม 3 ข้อนี้':'อ่านให้เพื่อนฟัง'}</h2>${stakes(1)}${guide(g)}<div class="b"><button class="go" data-a="begin" data-v="${g}">เข้าใจแล้ว เริ่มเลย</button><button data-a="close">กลับห้อง</button></div>`,'brief');dlg.scrollTop=0
  },
  begin(b){briefed.add(b.dataset.v);dlg.close();if(V.ph==='lobby'&&V.game===b.dataset.v)send({t:'start'})},
- history(){show(`<h2>${V.game==='duck'?'คำใบ้':'บทสนทนา'}ของบอท</h2>${V.lines.map(x=>`<p class="transcript"><small>รอบ ${x.round} · ${esc(x.who)}</small><br>${esc(x.text)} ${esc(x.reply)}</p>`).join('')}<div class="b"><button class="go" data-a="close">กลับเกม</button></div>`)},
+ history(){show(`<h2>${V.game==='duck'?'คำใบ้':'บทสนทนา'}ของบอท</h2><div class="pages" data-limit="4">${V.lines.map(x=>`<p class="transcript"><small>รอบ ${x.round} · ${esc(x.who)}</small><br>${esc(x.text)} ${esc(x.reply)}</p>`).join('')}</div><div class="b"><button class="go" data-a="close">กลับเกม</button></div>`)},
  bots(){bots()},exitBots(){if(training)bye()},
  size(b){if(training)send({t:'size',v:+b.dataset.v})},
  advance(){if(training)send({t:'advance'})},
  say(b){if(training)send({t:'say',v:b.dataset.v})},
  level(b){send({t:'level',v:b.dataset.v})},
- scores(){show(standings(V)+'<div class="b"><button class="go" data-a="close">ปิด</button></div>');dlg.scrollTop=0},
+ scores(){show(standings(V)+'<div class="b"><button class="go" data-a="close">ปิด</button></div>','scores');dlg.scrollTop=0},
  solved(){show('<h2>ทายถูกแล้วใช่ไหม?</h2><p>ทุกคนจะเห็นคำลับและเริ่มโหวตหา Insider</p><div class="b"><button class="go" data-a="approve">เริ่มโหวต</button><button data-a="close">ทายต่อ</button></div>')},
  approve(){dlg.close();send({t:'solved'})},
  async share(){const link=url();try{if(navigator.share)await navigator.share({title:'เนียนปะ?',url:link});else{await navigator.clipboard.writeText(link);toast('คัดลอกลิงก์แล้ว')}}catch(e){if(e.name!=='AbortError')show('<h2>ลิงก์เข้าห้อง</h2><p class="link">'+esc(link)+'</p><div class="b"><button data-a="close">ปิด</button></div>')}},
@@ -510,16 +606,29 @@ const A={
  vote(b){beep(520,.08);send({t:'vote',v:b.dataset.v})},pal(b){beep(520,.08);send({t:'pal',v:b.dataset.v})},
  ord(b){const i=+b.dataset.v,n=E.ORDERS[i].pick||0;beep(520,.06);men=[];if(!n||n===V.men.length){ord=null;return send({t:'order',v:{i,ids:n?V.men.map(p=>p.id):[]}})}ord=ord===i?null:i;draw()},man(b){const i=b.dataset.v,n=E.ORDERS[ord].pick;men=men.includes(i)?men.filter(x=>x!==i):[...men,i];beep(440,.05);if(men.length===n){const v={i:ord,ids:men};ord=null;men=[];return send({t:'order',v})}draw()},redeal(){dealOrders();beep(600);draw()},own(){send({t:'order',v:{i:'own'}})},again(){send({t:'start'})},
  face(b){bf=+b.dataset.v;if(!canBid(bn,bf)&&canBid(bn+1,bf))bn++;beep(440,.05);draw()},count(b){bn=Math.max(V.bid?1:V.least,Math.min(V.sum,bn+ +b.dataset.v));beep(440,.05);draw()},bid(){send({t:'bid',v:{n:bn,f:bf}})},liar(){beep(300,.25);send({t:'liar'})},
- mode(b){
-  if(b.dataset.v===V.mode)return;
-  const m=b.dataset.v;if(m==='fun'||V.mode!=='fun')return send({t:'mode',v:m});
-  show(`<div class="barintro">${ic('glass','')}<h2>${E.MODES[m]}</h2><p>${MODE[m]}</p>
-   <p>${m==='kid'?'ใครดื่มน้อยสุดในห้องโดนก่อน จะได้เท่า ๆ กัน':m==='tipsy'?'เกมที่แบ่งฝั่ง ฝั่งแพ้ดื่มทั้งฝั่ง โดนไม่เกินเกมละ 1 ช็อต':'ไม่เกิน 3 ช็อตต่อคนต่อเกม เพิ่งดื่มไปได้พัก 1 นาที'}</p>
-   <small>แอลกอฮอล์เฉพาะ 20 ปีขึ้นไป คนขับรถใช้น้ำเปล่า ข้ามได้เสมอ</small></div>
-   <div class="b"><button class="go" data-a="bar" data-v="${m}">เปิดเลย</button><button data-a="close">กลับ</button></div>`)
+
+ modes(){modePicker(V.mode)},mode(b){modePicker(b.dataset.v)},
+ shield(){show(`<h2>${shieldText(V)}</h2><div class="instructions"><p>ชนะครบ 2 เกม รับโล่ 1 ใบ ถือได้ครั้งละ 1 ใบ</p><p>ใช้แทนการดื่ม 1 ครั้ง หรือปฏิเสธคำสั่งพระราชา</p>${V.rule?`<p>${esc(V.rule.text||V.rule.t||'')}</p>`:''}</div>${closeRow()}`)},
+ roster(){show(`<h2>ผู้เล่นในห้อง</h2>${roomList}${V.me.host&&!training?'<p class="guide">แตะชื่อเพื่อเอาออกจากห้อง</p>':''}${closeRow()}`,'roster')},
+ setup(){show(`<h2>ตั้งค่าเกม</h2>${roomSettings}${closeRow('close','เสร็จ')}`,'setup')},
+ report(){show(`<h2>ผลรอบนี้</h2>${roundMore}${closeRow()}`)},
+ bill(){
+  const v=V,rows=[...(v.tick||[])];
+  for(const p of v.drinks||[])if(!rows.some(t=>p.id===t.id))rows.push(p);
+  show(`<h2>สรุปการดื่ม</h2><section class="tick bill"><ul class="pages" data-limit="5">${rows.map(t=>{
+   const total=v.drinks?.find(p=>p.id===t.id)?.x;
+   return `<li>${av(t)}<span><b>${esc(t.n)}</b><small>${t.to?'สะท้อนไปที่ '+esc(t.to):t.why?.map(esc).join(' + ')||''}</small></span><em>${({card:'ใช้โล่',rest:'พัก',drink:'1 ช็อต'})[t.kind]||''}${total?`<small>รวม ${total} ช็อต</small>`:''}</em></li>`
+  }).join('')}</ul></section>${closeRow()}`,'bill')
  },
+ profile(b){const p=V.P.find(p=>p.id===b.dataset.v);if(!p)return A.scores();
+  show(`<h2>${esc(p.n)} · ${p.s} แต้ม</h2><p>ชนะ ${p.wins} / ${p.played} เกม · ${p.sh?'มีโล่ 1 ใบ':'ยังไม่มีโล่'}</p>
+  <div class="split">${Object.keys(G).map(k=>`<span>${G[k].n}<b>${p.by[k]}</b></span>`).join('')}${p.head?`<span>แต้มตั้งต้น<b>${p.head}</b></span>`:''}</div><p>${p.bonus?'โบนัส '+p.bonus:''}${p.hunt?' · ล้มที่ 1':''}</p>${closeRow('scores','กลับไปดูคะแนน')}`)
+ },
+ points(){show(`<h2>วิธีคิดคะแนน</h2>${scoring()}${closeRow('scores','คะแนนรวม')}`)},
+ rules(b){const k=b.dataset.v;show(`<h2>${G[k].n}</h2><div class="instructions"><p>${RULE[k]}</p><p><b>แพ้เมื่อ</b> ${LOSE[k]}</p><p>แต้ม · ${POINT(k)}</p></div>${closeRow(b.closest('dialog')?.dataset.k==='brief'?'brief':b.closest('dialog')?.dataset.k==='keep'?'how':'close')}`)},
+
  goal(b){send({t:'goal',v:+b.dataset.v})},finale(){if(dlg.open)dlg.close();send({t:'finale'})},
- newnight(){show('<h2>เริ่มคืนใหม่?</h2><p>แต้มและการ์ดป้องกันของทุกคนกลับเป็น 0</p><div class="b"><button class="go" data-a="newnight2">เริ่มใหม่เลย</button><button data-a="close">ยังก่อน</button></div>')},newnight2(){dlg.close();send({t:'night'})},
+ newnight(){show('<h2>เริ่มคืนใหม่?</h2><p>แต้มและโล่ของทุกคนกลับเป็น 0</p><div class="b"><button class="go" data-a="newnight2">เริ่มใหม่เลย</button><button data-a="close">ยังก่อน</button></div>')},newnight2(){dlg.close();send({t:'night'})},
  bar(b){dlg.close();send({t:'mode',v:b.dataset.v})},
  mark(b){const p=V.tb.w.find(x=>x.id==b.dataset.v);if(!p||Date.now()-markAt<700)return;markAt=Date.now();beep(200,.3);send({t:'catch',v:{id:p.id,k:p.k}})},uncatch(){send({t:'uncatch'})},
  card(b){const m=V.tick?.find(t=>t.id===V.me.id);if(!m)return;if(!m.mirror?.length){beep(880,.2);return send({t:'card',v:m.event})}
