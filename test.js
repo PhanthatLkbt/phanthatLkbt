@@ -239,14 +239,18 @@ test('fun mode never hands out sips; only the host switches mode',()=>{
   host('start');assert.equal(r.ph,'arm');E.tick(r,r.end);E.tick(r,r.end);assert.equal(r.ph,'boom');assert.equal(view().tick,undefined);
 });
 
-test('drinking mode: partners share one sip, cap of 3, pass becomes a mission, shield blocks',()=>{
+test('drinking mode: partners share one opportunity each, cap of 3, pass becomes a mission, shield blocks',()=>{
   const {r,act,host,view}=table('bomb',6);host('mode','bar');host('start');
   assert.equal(r.ph,'pair');assert.equal(view().pair.length,2);E.tick(r,r.end);assert.equal(r.ph,'arm');
   const [x,y]=r.pair,z=r.g.ids.find(i=>!r.pair.includes(i));
   const boom=id=>{while(r.ph!=='bomb')E.tick(r,r.end);r.g.hold=id;E.tick(r,r.end);assert.equal(r.ph,'boom')};
   boom(x);assert.equal(hits(r,x),1);assert.equal(hits(r,y),1);assert.equal(view().tick.length,2);
-  act(x,'pass');const m=view().tick.find(t=>t.id===x);assert.equal(m.kind,'mission');assert(m.m);
-  act(z,'pass');act(y,'drank');assert.equal(view().tick.length,1);
+  const evt=view(x).tick.find(t=>t.id===x).event;
+  act(x,'pass',evt);const m=view(x).tick.find(t=>t.id===x);assert.equal(m.kind,'mission');assert(m.m);
+  assert.equal(m.duo,true);
+  act(z,'pass',evt);act(y,'pass',evt);
+  assert.equal(view(y).tick.find(t=>t.id===y).m,m.m);
+  act(y,'drank',evt);assert.equal(view().tick.length,1);
   boom(z);assert.equal(hits(r,z),1);assert.equal(hits(r,x),1);
   r.P.find(p=>p.id===z).shield=1;boom(z);assert.equal(hits(r,z),1);assert.equal(view().tick[0].kind,'shield');assert.equal(r.P.find(p=>p.id===z).shield,0);
   const t=table('taboo',4);t.host('mode','bar');t.host('start');E.tick(t.r,t.r.end);const g=t.r.g,[a]=t.r.pair,o=g.ids.find(i=>!t.r.pair.includes(i));
@@ -311,4 +315,123 @@ test('small games finish for every table size, survive people leaving, and retur
   const t=table('bomb',2);t.host('start');const [a,b]=t.r.g.ids;
   for(let i=0;i<3;i++){E.tick(t.r,t.r.end);if(t.r.g.hold!==(i?a:b))t.act(t.r.g.hold,'ok');E.tick(t.r,t.r.end);E.tick(t.r,t.r.end)}
   assert.deepEqual(t.r.g.win,[b]);
+});
+
+test('wrong vote plus loss and partners produce one optional shot each, even with a shield',()=>{
+  for(const shield of [false,true]){
+    const {r,act,host,view,role,discuss}=table('duck',12);
+    host('mode','bar');host('start');E.tick(r,r.end);
+    for(const i of r.g.ids)act(i,'ok');
+    discuss();
+    const [a,b,wrong]=role('main');
+    r.pair=[a,b];r.P.find(p=>p.id===a).shield=shield?1:0;
+    for(const i of r.g.ids)act(i,'vote',i===wrong?a:wrong);
+    assert.equal(r.g.side,'bad');
+    for(const id of [a,b]){
+      const personal=view(id).tick.filter(x=>x.id===id);
+      assert.equal(personal.length,1);
+      const t=personal[0],blocked=id===a&&shield;
+      assert.equal(t.kind,blocked?'shield':'sip');
+      assert.equal(t.k,blocked?0:1);
+      assert.equal(hits(r,id),blocked?0:1);
+      assert.deepEqual(t.why,['ฝั่งแพ้','โหวตผิดตัว']);
+    }
+    const seen=view(wrong).tick.find(x=>x.id===a);
+    assert.equal(seen.why,undefined);
+    assert.equal(seen.event,undefined);
+    assert.equal(seen.m,undefined);
+    const score=view(b).me.score,t=view(b).tick.find(x=>x.id===b);
+    act(b,'drank',t.event);act(b,'drank',t.event);act(b,'pass',t.event);
+    assert.equal(view(b).me.score,score);
+    assert(!view(b).tick.some(x=>x.id===b));
+  }
+});
+
+test('rapid repeated taboo calls cannot queue drinks or close a new task with an old response',()=>{
+  const {r,act,host,view}=table('taboo',4);
+  host('mode','bar');host('start');E.tick(r,r.end);
+  const [x,y]=r.pair,by=r.g.ids.find(id=>!r.pair.includes(id));
+  const ticket=id=>view(id).tick?.find(t=>t.id===id);
+  act(y,'dry',true);
+  assert.equal(view(y).me.dry,true);
+  assert.equal(view(by).P.find(p=>p.id===y).dry,undefined);
+  act(by,'catch',{id:x,k:0});
+  assert.equal(ticket(x).k,1);assert.equal(ticket(y).kind,'mission');
+  const stale=ticket(x).event;
+  act(by,'catch',{id:x,k:0});assert.equal(hits(r,x),1);
+  act(by,'catch',{id:x,k:1});
+  assert.equal(ticket(x).kind,'mission');assert.equal(ticket(x).k,0);
+  act(x,'drank',stale);assert(ticket(x));
+  assert.equal(ticket(x).m,ticket(y).m);
+  act(by,'uncatch');
+  assert.equal(hits(r,x),1);assert.equal(hits(r,y),1);
+});
+
+test('poll votes stay private until reveal, reconnect, skip and ties never change scores or shields',()=>{
+  const {r,act,host,view}=table('wolf',4);
+  const [a,b,c,d]=r.P.map(p=>p.id);
+  host('warmup');assert.equal(r.ph,'lobby');
+  host('mode','bar');act(b,'warmup');assert.equal(r.ph,'lobby');
+  host('warmup');assert.equal(r.ph,'card');
+  const first=r.turnNo;
+  assert(view().card.poll&&view().card.warmup);
+  assert.equal(view().tick,undefined);
+  host('pickPoll',3);assert.equal(view().card.count,0);
+  host('pickPoll',0);host('pickPoll',1);act(b,'pickPoll',1);
+  act(c,'showPoll');assert.equal(view(c).card.teams,undefined);
+  assert.equal(view(c).card.votes,undefined);assert.equal(view(c).card.mine,null);
+  E.setOn(r,b,false);E.setOn(r,b,true);
+  assert.equal(view().card.mine,0);assert.equal(view(b).card.mine,1);
+  assert.equal(view(c).card.count,2);
+  act(c,'pickPoll',0);act(d,'pickPoll',1);
+  assert.deepEqual(view().card.teams.map(a=>a.length),[2,2]);
+  assert.equal(r.end,0);assert.equal(r.completed,0);
+  assert(r.P.every(p=>!p.score&&!p.streak&&!p.played&&!p.shield));
+  host('lobby');host('warmup');
+  E.act(r,a,{t:'pickPoll',n:first,v:1});assert.equal(view().card.count,0);
+  act(b,'pickPoll',0);E.tick(r,r.end);
+  assert.deepEqual(view().card.teams.map(a=>a.length),[1,0]);
+  host('lobby');host('warmup');host('showPoll');
+  assert.deepEqual(view().card.teams.map(a=>a.length),[0,0]);
+});
+
+test('bar surprise is a social poll, never a second drinking prompt',()=>{
+  const {r,host,view}=table('word',12);
+  r.completed=3;host('mode','bar');host('start');
+  assert.equal(r.ph,'card');assert(view().card.poll&&!view().card.warmup);
+  assert(!view().tick);assert.equal(view().card.what,undefined);
+  E.tick(r,r.end);host('start');assert.equal(r.ph,'pair');E.tick(r,r.end);
+  assert.equal(r.ph,'reveal');assert.equal(r.completed,3);
+  assert(!r.g.tick.length);assert.equal(r.cardAt,3);
+});
+
+test('the one-minute guard and the personal preference carry over when games change',()=>{
+ const {r,host,act,view}=table('taboo',2);
+ const [x,y]=r.P.map(p=>p.id);
+ host('mode','bar');host('start');act(y,'catch',{id:x,k:0});
+ assert.equal(view(x).tick[0].k,1);
+ act(y,'dry',true);
+ host('lobby');host('game','bomb');host('start');
+ E.tick(r,r.end);r.g.hold=x;E.tick(r,r.end);
+ assert.equal(view(x).tick[0].kind,'mission');
+ assert.equal(view(x).tick[0].k,0);
+ assert(view(y).me.dry);
+ host('lobby');host('game','taboo');host('start');
+ r.P[0].lastOffer=Date.now()-61000;
+ act(y,'catch',{id:x,k:0});
+ assert.equal(view(x).tick[0].k,1);
+});
+
+test('the 32 warm-up questions do not repeat and stale controls cannot interrupt the next one',()=>{
+ const {r,host,act,view}=table('dice',2);
+ host('mode','bar');host('warmup');const seen=new Set();
+ for(let i=0;i<32;i++){
+   const old=r.turnNo;assert.equal(r.ph,'card');assert.equal(view().card.options.length,2);
+   seen.add(view().card.q);host('pickPoll',0);act(r.P[1].id,'pickPoll',0);
+   assert.equal(view().card.teams[0].length,2);
+   if(i<31)host('another');
+   E.act(r,r.host,{t:'lobby',n:old});assert.equal(r.ph,'card');
+ }
+ assert.equal(seen.size,32);assert.equal(r.completed,0);
+ host('lobby');host('start');assert.equal(r.ph,'dice');
 });

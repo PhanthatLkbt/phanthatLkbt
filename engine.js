@@ -1,4 +1,4 @@
-/* กติกาทั้ง 4 เกม ใช้ร่วมกันทั้งเซิร์ฟเวอร์และโหมดลองกดกับบอท
+/* กติกาทั้ง 8 เกม ใช้ร่วมกันทั้งเซิร์ฟเวอร์และโหมดลองกดกับบอท
    สำคัญ: ความลับอยู่ใน room เท่านั้น แต่ละคนได้เห็นเฉพาะที่ view() ส่งให้ */
 (function (root, make) {
   if (typeof module === 'object' && module.exports) module.exports = make();
@@ -65,11 +65,100 @@
   const TOPICS = 'ของในครัว|ของในห้องน้ำ|ผลไม้|สัตว์ 4 ขา|สัตว์น้ำ|จังหวัดในไทย|ประเทศในเอเชีย|ประเทศในยุโรป|เมนูอาหารตามสั่ง|ขนมไทย|ขนมในร้านสะดวกซื้อ|เครื่องดื่ม|ยี่ห้อรถ|ยี่ห้อมือถือหรือคอม|ของในกระเป๋า|ของในรถ|เสื้อผ้าและเครื่องแต่งกาย|อาชีพ|กีฬา|เครื่องดนตรี|ส่วนของร่างกาย|สี|ดอกไม้|ผัก|รสไอติม|หน้าพิซซ่า|ของที่ใส่ในส้มตำ|ของในหมูกระทะ|แอปในมือถือ|วิชาเรียน|ของในห้องเรียน|นักร้องหรือวงดนตรี|หนังผี|การ์ตูน|ซูเปอร์ฮีโร่|สถานที่เที่ยวในไทย|ของที่ซื้อในตลาดนัด|ของที่มีล้อ|ของที่เป็นวงกลม|ของสีแดง|ของสีเขียว|ของที่มีกลิ่นเหม็น|ของที่ร้อน|ของที่แพง|ข้ออ้างตอนมาสาย|คำที่แฟนชอบพูด|คำที่แม่ชอบบ่น|สิ่งที่ทำก่อนนอน|ของที่เอาไปทะเล|ของที่เอาไปแคมป์ปิ้ง|ของขวัญวันเกิด|ร้านอาหารในห้าง|สิ่งที่น่ากลัว|สัตว์ที่บินได้|แมลง|ของที่ใช้ไฟฟ้า|คำที่ขึ้นต้นด้วย ก|คำที่ขึ้นต้นด้วย ม|ชื่อหมาหรือแมวยอดฮิต|เทศกาลและวันหยุด'.split('|');
   const TABOO = 'จริง|เออ|กิน|หิว|ร้อน|ง่วง|เพื่อน|สวย|รัก|เงิน|งาน|นอน|มือถือ|แม่|แฟน|บ้าน|รถ|เมื่อวาน|พรุ่งนี้|วันนี้|ตอนนี้|ทำไม|อะไร|ใคร|ที่ไหน|เท่าไหร่|เก่ง|ตลก|โกหก|เล่น|ฟัง|เพลง|หนัง|ฝน|น้ำ|ข้าว|ไก่|หมู|อร่อย|เผ็ด|แพง|ถูก|ซื้อ|เหนื่อย|สนุก|เบื่อ|โอเค|ขอโทษ|ขอบคุณ|สวัสดี|เฮ้ย|โห|เดี๋ยว|แป๊บ|ก่อน|อีก|นิดนึง|เกม|ชนะ|แพ้|บอก'.split('|'); // คำต้องห้ามของแต่ละคน เจ้าตัวไม่เห็น
   const CHATS = 'ทริปที่อยากไปที่สุด|อาหารที่กินได้ทุกวัน|เรื่องหน้าแตกล่าสุด|ถ้าถูกหวย 30 ล้านจะทำอะไร|หนังหรือซีรีส์ที่ดูจบล่าสุด|งานแรกในชีวิต|ของที่ซื้อแล้วเสียดายเงิน|นิสัยแปลก ๆ ของคนในวง|วันหยุดในฝัน|เรื่องผีที่เคยเจอ|สิ่งที่กลัวที่สุด|ความสามารถลับ|ร้านโปรดแถวบ้าน|ตอนเด็กอยากเป็นอะไร|ดาราที่ชอบ|เจอกันครั้งแรกยังไง|เรื่องที่โดนแม่ดุบ่อยสุด|ถ้ามีพลังวิเศษ 1 อย่าง|เพลงที่เปิดแล้วต้องร้องตาม|สัตว์เลี้ยงในฝัน'.split('|');
-  const MISSION = 'เล่ามุกแป้ก 1 มุก|ร้องเพลง 1 ท่อน|เต้น 10 วินาที|ชมคนทางซ้าย 3 ข้อ|ทำเสียงสัตว์ให้เพื่อนทาย|ทำหน้าตลกให้เพื่อนถ่ายรูป|พูดลงท้ายว่า “เมี๊ยว” จนจบตาหน้า|เลียนแบบคนในวง 1 คน|เล่าเรื่องหน้าแตก 1 เรื่อง|พูดประโยคจีบกับขวดน้ำ|ยืนขาเดียวจนเพื่อนนับถึง 20|โพสท่านายแบบ 3 ท่า|พูดชื่อตัวเองถอยหลัง|เดินแบบไปกลับ 1 รอบ|เล่าเรื่องวันนี้ด้วยเสียงนักข่าว|บริการเติมน้ำให้ทั้งวง 1 รอบ'.split('|'); // มิชชันเบา ๆ แทนการจิบ
+  const MISSION = [
+    "ขายน้ำเปล่าแก้วนี้ให้เหมือนน้ำหอมราคาแสน",
+    "พูดว่า “ไม่ได้เมา” ด้วยเสียง GPS หลงทาง",
+    "ทำหน้าเหมือนเห็นบิลค่าไฟบ้านเพื่อน",
+    "พากย์คนข้าง ๆ หยิบของแบบนัดชิงบอลโลก",
+    "ทำเสียงเปิดกระป๋องแบบสโลว์โมชัน",
+    "ขอโทษเก้าอี้ที่นั่งทับมาตลอดคืน",
+    "ทำหน้าถ่ายบัตรประชาชน แล้วค่อย ๆ ยิ้มแบบตัวร้าย",
+    "รีวิวปลายช้อนให้เหมือนเชฟให้ดาว",
+    "ประกาศข่าวด่วนว่าในวงมีคนแอบหิว",
+    "ตั้งชื่อวงนี้ให้เหมือนชื่อหนังผี",
+    "กล่าวรับรางวัลคนที่เนียนที่สุดในซอย",
+    "ทำท่าแมวเห็นแตงกวาโดยไม่ส่งเสียง",
+    "พูดชื่อเพื่อนคนหนึ่งให้เหมือนประกาศขึ้นเครื่อง",
+    "ทำเสียงสตาร์ตรถที่ติดแค่ครึ่งเดียว",
+    "ชวนเพื่อนไปซื้อข้าวด้วยเสียงผู้บรรยายสารคดี",
+    "บอกทางไปห้องน้ำด้วยภาษามือ",
+    "ตั้งฉายาให้ตัวเองแล้วให้ทั้งวงเรียกพร้อมกัน",
+    "ทำท่าเหมือนกำลังตกปลาตัวใหญ่บนเก้าอี้",
+    "ชมเพื่อนด้านขวาแบบอ่านโฆษณาวิทยุ",
+    "ทำหน้าตอนได้ยินว่า “พรุ่งนี้ประชุมเจ็ดโมง”",
+    "พูดประโยคบอกรักกับของบนโต๊ะให้จริงจังที่สุด",
+    "เป็นพิธีกรเปิดตัวเพื่อนด้านซ้ายในงานประกาศรางวัล",
+    "ยิ้มให้ทั้งวงเหมือนเพิ่งถูกหวยแล้วตื่น",
+    "พูด “ผมมีเรื่องจะสารภาพ” แล้วบอกเมนูโปรด",
+    "แสดงอาการเน็ตค้างกลางประโยค",
+    "ทำเสียงแมวกำลังต่อราคาค่าเช่าห้อง",
+    "ตั้งชื่อเมนูหรูให้ข้าวไข่เจียว",
+    "ทำนายอนาคตจากลายแก้วน้ำให้เพื่อนหนึ่งคน",
+    "ทำหน้าตอนครูบอกว่า “เก็บทุกอย่างเข้ากระเป๋า”",
+    "พูดว่า “หิวข้าว” ให้เหมือนคำขู่ของตัวร้าย",
+    "ทำท่าเป็นหุ่นยนต์แบตเหลือ 1%",
+    "เป็นไกด์นำเที่ยวโต๊ะนี้ในหนึ่งประโยค",
+    "เลียนเสียงแจ้งเตือนให้เพื่อนทายว่าแอปอะไร",
+    "ทำท่าเปิดกล่องของขวัญที่ข้างในเป็นงู",
+    "อ่านชื่อเกมนี้เหมือนประกวดนางงาม",
+    "คิดคำขวัญประจำวงให้คล้องจองกัน"
+  ];
+  const DUO = [
+    "คนหนึ่งขยับ อีกคนเป็นกระจกตามให้ทัน 5 วิ",
+    "คนหนึ่งขายอากาศ อีกคนต่อราคาให้เหลือครึ่งเดียว",
+    "คนหนึ่งเป็นหุ่นยนต์ อีกคนกดรีโมตสั่งท่า",
+    "นับสามแล้วทำท่าเดียวกัน ห้ามนัดกันก่อน",
+    "คนหนึ่งทำปากพูด อีกคนพากย์เสียงให้",
+    "คนหนึ่งทำท่าตกปลา อีกคนเป็นปลาที่ไม่ยอมขึ้น",
+    "สบตากันแล้วทำหน้าจริงจังให้ครบ 5 วิ",
+    "คนหนึ่งเป็นผู้ประกาศข่าว อีกคนรายงานสดจากใต้ทะเล",
+    "ตั้งชื่อวงดูโอ้แล้วพูดเปิดตัวพร้อมกัน",
+    "คนหนึ่งโพสท่า อีกคนตั้งชื่อรูปให้เหมือนงานศิลปะ",
+    "คนหนึ่งสั่งอาหารด้วยท่าทาง อีกคนทายเมนู",
+    "คนหนึ่งเป็นนักมวย อีกคนพากย์แบบสโลว์โมชัน",
+    "ชูนิ้วพร้อมกัน ลองบวกกันให้ได้ 7 โดยห้ามนัด",
+    "คนหนึ่งแกล้งเน็ตค้าง อีกคนพยายามโทรกลับ",
+    "คนหนึ่งทำท่าแมว อีกคนแปลภาษาแมวให้ทั้งวง",
+    "นับสามแล้วชี้ของชิ้นเดียวกันบนโต๊ะโดยไม่คุยกัน"
+  ];
+  const POLLS = [
+    ["ตีสองแล้ว เพื่อนหิว ไปไหนต่อ","ร้านข้าวต้ม","ร้านสะดวกซื้อ"],
+    ["ถ้าพรุ่งนี้หยุดทั้งวง","ขึ้นดอยดูหมอก","ไปทะเลกินปู"],
+    ["ใครน่ากลัวกว่ากัน","คนบอกว่าใกล้ถึง","คนบอกว่าอีกนิดเดียว"],
+    ["เลือกพลังพิเศษได้หนึ่งอย่าง","อ่านใจแมว","คุยกับหมา"],
+    ["ถ้าเพื่อนบอก “ถึงแล้ว”","อยู่หน้าร้าน","เพิ่งออกจากบ้าน"],
+    ["ขอย้อนเวลาได้หนึ่งที","ลบแชตที่ส่งผิด","ซื้อหวยงวดที่แล้ว"],
+    ["เจอผีในห้อง ใครทำอะไรก่อน","วิ่งออกจากห้อง","ถามเลขเด็ด"],
+    ["ถ้าวงนี้ตั้งวงดนตรี","ดังในคืนเดียว","ทะเลาะก่อนซ้อม"],
+    ["ขาดอะไรยากกว่ากัน","แอร์หน้าร้อน","เน็ตตอนนอน"],
+    ["ถ้าเลือกได้ทั้งชีวิต","ไม่ต้องรถติด","ไม่ต้องต่อคิว"],
+    ["เพื่อนให้เลือกของฟรีหนึ่งปี","กาแฟทุกเช้า","หมูกระทะทุกเย็น"],
+    ["ทริปในกลุ่มแชตจะจบยังไง","ได้ไปจริง","ได้แค่ตั้งชื่อกลุ่ม"],
+    ["ถ้าต้องติดเกาะกับเพื่อน","เลือกคนทำอาหารเก่ง","เลือกคนเล่าเรื่องเก่ง"],
+    ["กะเพราไข่ดาวจานเดียว","ไข่แดงเยิ้ม","ไข่กรอบสุกทั้งใบ"],
+    ["ชีวิตจริงอยากได้ปุ่มไหน","หยุดเวลา","ย้อนกลับ 10 วินาที"],
+    ["ตื่นมาพร้อมสกิลใหม่","ร้องเพลงเพราะ","เต้นเก่งทุกเพลง"],
+    ["ตอนเด็กกลัวอะไรมากกว่า","ผีใต้เตียง","สมุดพกถึงบ้าน"],
+    ["ถ้าต้องเป็นสัตว์หนึ่งวัน","แมวบ้านคนรวย","นกบินเที่ยวฟรี"],
+    ["เพื่อนพิมพ์ว่า “มีเรื่องจะเล่า”","โทรกลับเดี๋ยวนี้","รออ่านพร้อมป๊อปคอร์น"],
+    ["วันหยุดที่สมบูรณ์แบบ","นอนต่อถึงเที่ยง","ออกเที่ยวตั้งแต่เช้า"],
+    ["ถ้าทั้งวงไปออกรายการ","เกมโชว์ชิงเงิน","เรียลลิตี้เอาชีวิตรอด"],
+    ["เลือกได้อย่างเดียวตอนนี้","ได้เงินเพิ่ม","ได้วันหยุดเพิ่ม"],
+    ["ใครจะรอดในหนังซอมบี้","คนวิ่งเร็ว","คนแกล้งตายเก่ง"],
+    ["ตอนไปคาราโอเกะคุณคือใคร","นักร้องนำ","แดนเซอร์หลังห้อง"],
+    ["เพื่อนชวนถ่ายรูปหมู่","ขออีกสิบรูป","รูปเดียวจบ"],
+    ["ถ้าหลุดเข้าไปในเกม","ขอเป็นตัวเอก","ขอเป็นเจ้าของร้าน"],
+    ["นาทีนี้ควรเปิดร้านอะไร","ร้านของทอด","ร้านน้ำแข็งไส"],
+    ["ระหว่างประชุมกลัวอะไรมากกว่า","เปิดไมค์ค้าง","แชร์ผิดหน้าจอ"],
+    ["พรุ่งนี้ตื่นมาอยู่ไหน","ญี่ปุ่นหน้าหนาว","เกาะกลางทะเล"],
+    ["เลือกเพื่อนร่วมทริป","ตากล้องมือทอง","คนหาร้านเด็ด"],
+    ["แกะของขวัญเจออะไรดีกว่า","บัตรกินฟรี","ตั๋วเที่ยวฟรี"],
+    ["ตอนมีคนปล่อยมุกแป้ก","หัวเราะช่วยเพื่อน","แกล้งเงียบทั้งวง"]
+  ];
   // การ์ดเซอร์ไพรส์ โผล่ก่อนเริ่มตาใหม่ ทุก 3 ตา
   const WHO = 'ใส่เสื้อสีดำ|ใส่แว่น|มาถึงเป็นคนสุดท้าย|แบตมือถือเหลือน้อยที่สุด|ลุกไปห้องน้ำล่าสุด|ผมยาวที่สุด|นั่งทางซ้ายของเจ้าห้อง|นั่งใกล้ประตูที่สุด|ใส่นาฬิกา|บ้านไกลที่สุด|ใส่กางเกงขาสั้น|วันเกิดใกล้จะถึงที่สุด|หัวเราะล่าสุด|แต้มรวมเยอะที่สุดตอนนี้|โสด|มีแฟนแล้ว|ตื่นสายที่สุดวันนี้'.split('|');
   const DARE = ['ร้องเพลง 1 ท่อน', 'เต้น 10 วินาที', 'เล่ามุกแป้ก 1 มุก', 'ทำหน้าตลกให้เพื่อนถ่ายรูป', 'ชมคนทางขวา 1 อย่าง', 'ทำเสียงสัตว์ 1 ตัว', 'โพสท่าซูเปอร์ฮีโร่'];
-  const SIPCAP = 3, EVERY = 3; // จิบสูงสุดต่อเกม และการ์ดเซอร์ไพรส์ทุกกี่ตา
+  const SIPCAP = 3, EVERY = 3; // จำนวนการ์ดสูงสุดต่อคนต่อเกม และการ์ดเซอร์ไพรส์ทุกกี่ตา
   const HANDS = 5, CHIPS = 10; // ไพ่ใบเดียว: กี่ตา และชิปเริ่มต้น
   const MISSIONS = 'พูดคำว่า “จริง ๆ นะ”|หัวเราะก่อนตอบ|พูดชื่อของกิน 1 อย่าง|ทำหน้าครุ่นคิด 3 วินาทีก่อนตอบ|พูดถึงอากาศ|พูดชื่อเพื่อนในวง 1 คน|ตอบแล้วถอนหายใจ|พูดตัวเลข 1 ตัว|ตอบด้วยเสียงกระซิบ|พูดคำว่า “เมื่อก่อน”|ชมคนที่ถาม|พูดชื่อสี 1 สี|เกาหัวตอนตอบ|พูดถึงแม่|จบประโยคด้วย “ใช่ไหมล่ะ”'.split('|');
 
@@ -95,13 +184,13 @@
   const P = (r, id) => r.P.find(p => p.id === id);
   const bump = r => { r.v++; r.touched = Date.now(); };
 
-  function newRoom(code, game) { return { code, game, ph: 'lobby', v: 1, P: [], host: null, deck: {}, end: 0, turnUp: {}, mode: 'fun', pair: null, pairs: {}, card: null, cardAt: 0, kingOn: true, askMin: 4, level:'mixed', usedWords:new Set(), completed:0, kings: {}, done: {}, g: null, touched: Date.now() }; }
+  function newRoom(code, game) { return { code, game, ph: 'lobby', turnNo:0, v: 1, P: [], host: null, deck: {}, end: 0, turnUp: {}, mode: 'fun', pair: null, pairs: {}, card: null, cardAt: 0, kingOn: true, askMin: 4, level:'mixed', usedWords:new Set(), completed:0, kings: {}, done: {}, g: null, touched: Date.now() }; }
   function join(r, name, tok) {
     if (r.P.length >= MAX) throw new Error('ห้องเต็มแล้ว (20 คน)');
     let base = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 12); if (!base) throw new Error('ใส่ชื่อเล่นก่อนนะ');
     let n = base, i = 2; while (r.P.some(p => p.n === n)) n = base + ' ' + i++;
     let c = 0; while (r.P.some(p => p.c === c)) c++; // ตัวการ์ตูนประจำตัว
-    const p = { c, id: rid(6), tok: tok || rid(24), n, shield: 0, streak: 0, score: 0, wins:0, played:0, byGame:Object.fromEntries(Object.keys(GAMES).map(k=>[k,0])), on: true, in: false, gone: false };
+    const p = { c, id: rid(6), tok: tok || rid(24), n, dry: false, lastOffer:null, shield: 0, streak: 0, score: 0, wins:0, played:0, byGame:Object.fromEntries(Object.keys(GAMES).map(k=>[k,0])), on: true, in: false, gone: false };
     r.P.push(p); if (!P(r, r.host)) r.host = p.id; bump(r); return p;
   }
   function passHost(r) { const h = P(r, r.host); if (h && h.on && !h.gone) return; const q = r.P.find(p => p.on && !p.gone); if (q && q.id !== r.host) { r.host = q.id; bump(r); } }
@@ -119,9 +208,46 @@
     if (n > (G.max || MAX)) throw new Error(`${G.n}เล่นได้สูงสุด ${G.max} คน`);
     return n;
   }
+
+  // ใจตรงกัน · ไม่รวมในคะแนนเกมและไม่ออกการ์ดช็อต
+  function openPoll(r, warmup) {
+    const [q,...options]=draw(r,'poll',POLLS);
+    r.card={poll:true,warmup,q,options,votes:{},teams:null};
+    r.g=null;r.pair=null;
+    phase(r,'card',15);
+  }
+  function revealPoll(r) {
+    const c=r.card;
+    if(r.ph!=='card'||!c?.poll||c.teams)return;
+    c.teams=c.options.map((_,i)=>r.P.filter(p=>!p.gone && c.votes[p.id]===i).map(p=>p.id));
+    phase(r,'card');
+  }
+  function pollView(r,id,pub) {
+    const {q,options,warmup,votes,teams}=r.card;
+    const players=r.P.filter(p=>!p.gone&&(p.on||Object.hasOwn(votes,p.id)));
+    const c={poll:true,q,options,warmup,mine:votes[id]??null,total:players.length,
+      count:players.filter(p=>Object.hasOwn(votes,p.id)).length};
+    if(teams)c.teams=teams.map(a=>a.map(pub));
+    return c;
+  }
+  function pickPoll(r,id,a){
+    const c=r.card;
+    if(r.ph!=='card'||!c?.poll||c.teams||a.n!==r.turnNo||!here(r,id)||
+       ![0,1].includes(a.v)||Object.hasOwn(c.votes,id))return;
+    if(Date.now()>=r.end)return revealPoll(r);
+    c.votes[id]=a.v;
+    if(r.P.every(p=>!p.on||p.gone||Object.hasOwn(c.votes,p.id)))return revealPoll(r);
+    bump(r);
+  }
   function start(r) {
     const n = ready(r);
-    if (due(r)) { const w = draw(r, 'who', WHO); r.cardAt = r.completed; r.card = { who: w, what: r.mode === 'bar' ? 'จิบ 1' : draw(r, 'dare', DARE) }; r.g = null; return phase(r, 'card'); }
+    if (due(r)) {
+      r.cardAt=r.completed;
+      if(r.mode==='bar')return openPoll(r,false);
+      r.card={who:draw(r,'who',WHO),what:draw(r,'dare',DARE)};
+      r.g=null;return phase(r,'card');
+    }
+    r.card=null;
     r.pair = null;
     if (r.mode === 'bar' && n >= 4) {
       const a = shuf(r.P.filter(p => p.on && !p.gone).map(p => p.id)).sort((x, y) => (r.pairs[x] || 0) - (r.pairs[y] || 0)).slice(0, 2);
@@ -134,7 +260,7 @@
     r.P = r.P.filter(p => !p.gone);
     const ps = r.P.filter(p => p.on), n = ps.length;
     r.P.forEach(p => p.in = ps.includes(p));
-    const ids = shuf(ps.map(p => p.id)), g = r.g = { ids, tick: [], sips: {}, folds: {}, safe: [], sharp:new Set(), suspected:new Set(), awards:{}, role: {}, dead: [], votes: {}, i: 0, rounds: ROUNDS[r.game] || 1, re: false };
+    const ids = shuf(ps.map(p => p.id)), g = r.g = { ids, tick: [], event:0, sips: {}, folds: {}, safe: [], sharp:new Set(), suspected:new Set(), awards:{}, role: {}, dead: [], votes: {}, i: 0, rounds: ROUNDS[r.game] || 1, re: false };
     if (r.pair && !r.pair.every(i => ids.includes(i))) r.pair = null;
     const rest = shuf([...ids]), give = (role, k) => { for (let i = 0; i < k; i++) g.role[rest.pop()] = role; };
     if (r.game === 'duck') { const d = draw(r, 'duck', PAIRS); g.w = rnd(2) ? d : [d[1], d[0]]; give('odd', n <= 6 ? 1 : n <= 12 ? 2 : 3); give('main', rest.length); }
@@ -183,18 +309,59 @@
   function uncaught(r, by) { const g = r.g, x = g.log[g.log.length - 1]; if (!x || !g.undo || (x.by !== by && by !== r.host)) return; g.log.pop(); g.hits[x.id]--; g.sips = g.undo.sips; g.undo.had.forEach(i => { const p = P(r, i); if (p) p.shield = 1; }); g.undo = null; g.tick = g.tick.filter(t => t.id !== x.id && !(r.pair && r.pair.includes(x.id) && r.pair.includes(t.id))); bump(r); }
   const fewest = r => { const g = r.g, a = stay(r), h = i => g.hits[i] || 0, lo = Math.min(...a.map(h)), w = a.filter(i => h(i) === lo); return w.length === a.length ? finish(r, [], 'none') : finish(r, w, 'town'); };
 
-  /* วงเหล้า: ใบสั่งจิบ โดนพร้อมกันเป็นชุด คู่เวรโดนด้วยถ้าอีกคนไม่ได้โดนเองอยู่แล้ว */
-  function sips(r, list) {
-    const g = r.g; if (r.mode !== 'bar' || !g || !list.length) return;
-    const own = new Set(list.map(x => x[0])), one = (id, why) => {
-      const p = P(r, id); if (!p || p.gone || (g.sips[id] || 0) >= SIPCAP) return false;
-      const t = g.tick.find(x => x.id === id);
-      if (p.shield && !t) { p.shield = 0; g.tick.push({ id, kind: 'shield', n: 0, why: [why], at: Date.now() }); return false; }
-      if (t && t.kind === 'shield') return false;
-      g.sips[id] = (g.sips[id] || 0) + 1; if (t) { t.n++; t.why.push(why); } else g.tick.push({ id, kind: 'sip', n: 1, why: [why], at: Date.now() }); return true;
+  // รวมสาเหตุที่เกิดพร้อมกันก่อนใช้โล่และส่งต่อให้คู่เวร
+  function sips(r,list) {
+    const g=r.g;
+    if(r.mode!=='bar'||!g||!list.length)return;
+    const reasons=new Map();
+    for(const [id,why] of list){
+      if(!reasons.has(id))reasons.set(id,new Set());
+      reasons.get(id).add(why);
+    }
+    const event=++g.event, now=Date.now();
+    const deal=(id,why)=>{
+      const p=P(r,id);
+      if(!p||p.gone||!g.ids.includes(id)||(g.sips[id]||0)>=SIPCAP)return;
+      const ticket={id,event,why,at:now,n:0,kind:'shield'};
+      g.tick.push(ticket);
+      if(p.shield){p.shield=0;return}
+      g.sips[id]=(g.sips[id]||0)+1;
+      ticket.kind='sip';ticket.n=1;
+      return ticket;
     };
-    const hit = new Set(list.filter(([id, why]) => one(id, why)).map(x => x[0]));
-    if (r.pair) for (const [a, b] of [r.pair, [...r.pair].reverse()]) if (hit.has(a) && !own.has(b)) one(b, 'คู่เวรของ ' + P(r, a).n);
+    const hits=new Map();
+    for(const [id,why] of reasons)hits.set(id,deal(id,[...why]));
+    if(r.pair){
+      const [a,b]=r.pair;
+      for(const [from,to] of [[a,b],[b,a]]) {
+        if(hits.get(from)&&!reasons.has(to))
+          hits.set(to,deal(to,['คู่เวรของ '+P(r,from).n]));
+      }
+      if(hits.get(a)&&hits.get(b)){
+        const task=draw(r,'duo',DUO);
+        hits.get(a).duo=hits.get(b).duo=task;
+      }
+    }
+    for(const t of hits.values()){
+      if(!t)continue;
+      t.task=t.duo||draw(r,'mission',MISSION);
+      // Rapid catches in the same burst show a challenge only.
+      const player=P(r,t.id);
+      if(player.dry||now-(player.lastOffer??-Infinity)<60000){
+        t.kind='mission';t.m=t.task;t.n=0;
+      }else player.lastOffer=now;
+    }
+    bump(r);
+  }
+  function ticketAction(r,id,a){
+    const g=r.g;
+    if(!g||r.mode!=='bar'||a.n!==r.turnNo)return;
+    const t=g.tick.find(x=>x.id===id&&x.event===a.v);
+    if(!t)return;
+    if(a.t==='drank')g.tick=g.tick.filter(x=>x!==t);
+    else if(a.t==='pass'&&t.kind==='sip'){
+      t.kind='mission';t.m=t.task;t.n=0;
+    }else return;
     bump(r);
   }
 
@@ -237,10 +404,11 @@
       case 'night': return dawn(r);
       case 'dayend': return night(r);
       case 'king': return phase(r, 'result');
+      case 'card': return revealPoll(r);
       case 'pair': try { return begin(r); } catch { r.ph = 'lobby'; r.end = 0; return bump(r); }
       case 'chat': return fewest(r);
       case 'arm': return phase(r, 'bomb', FUSE[0] + Math.random() * (FUSE[1] - FUSE[0]));
-      case 'bomb': g.hits[g.hold] = (g.hits[g.hold] || 0) + 1; g.n++; phase(r, 'boom', 7); return sips(r, [[g.hold, 'โดนระเบิด']]);
+      case 'bomb': g.hits[g.hold] = (g.hits[g.hold] || 0) + 1; g.n++; phase(r, 'boom', r.mode==='bar'?12:7); return sips(r, [[g.hold, 'โดนระเบิด']]);
       case 'boom': return g.n < BOMBS ? arm(r) : fewest(r);
       case 'dice': return g.bid ? liar(r, g.cur) : bid(r, g.cur, { n: 1, f: g.cup[g.cur][0] });
       case 'open': { const x = g.open.lose; if (stay(r).includes(x)) { if (--g.dice[x] < 1) return best(r, g.dice); g.cur = x; } return shake(r); }
@@ -332,10 +500,35 @@
     const must = need(r).includes(id) && !r.done[id], done = () => { r.done[id] = 1; bump(r); check(r); };
     switch (a.t) {
       case 'game': if (host && (r.ph === 'lobby' || r.ph === 'result') && typeof a.v==='string' && Object.hasOwn(GAMES,a.v)) { r.game = a.v; r.ph = 'lobby'; r.g = null; bump(r); } return;
-      case 'start': if (host && (r.ph === 'lobby' || r.ph === 'result' || r.ph === 'card')) start(r); return;
-      case 'mode': if (host && (r.ph === 'lobby' || r.ph === 'result') && (a.v === 'fun' || a.v === 'bar')) { r.mode = a.v; r.pair = null; bump(r); } return;
-      case 'drank': if (g) { g.tick = g.tick.filter(x => x.id !== id); bump(r); } return; // เก็บใบสั่งของตัวเอง
-      case 'pass': { const t = g && g.tick.find(x => x.id === id && x.kind === 'sip'); if (t) { t.kind = 'mission'; t.m = draw(r, 'mission', MISSION); bump(r); } return; }
+      case 'start':
+        if(host && (r.ph==='lobby'||r.ph==='result'||(r.ph==='card'&&!r.card?.warmup)) &&
+           a.n===r.turnNo)start(r);
+        return;
+      case 'warmup':
+        if(host&&r.ph==='lobby'&&r.mode==='bar'&&a.n===r.turnNo){
+          if(r.P.filter(x=>x.on&&!x.gone).length<2)throw new Error('รอเพื่อนอีกคนก่อนนะ');
+          if(due(r))r.cardAt=r.completed;
+          openPoll(r,true);
+        }
+        return;
+      case 'another':
+        if(host&&r.ph==='card'&&r.card?.warmup&&r.card.teams&&a.n===r.turnNo){
+          if(r.P.filter(x=>x.on&&!x.gone).length<2)throw new Error('รอเพื่อนอีกคนก่อนนะ');
+          openPoll(r,true);
+        }
+        return;
+      case 'pickPoll': return pickPoll(r,id,a);
+      case 'showPoll': if(host&&a.n===r.turnNo)revealPoll(r); return;
+      case 'dry':
+        if(typeof a.v==='boolean'&&r.mode==='bar'){
+          p.dry=a.v;
+          const t=g?.tick.find(x=>x.id===id&&x.kind==='sip');
+          if(t&&p.dry){t.kind='mission';t.m=t.task;t.n=0}
+          bump(r);
+        }
+        return;
+      case 'mode': if (host && r.ph === 'lobby' && (a.v === 'fun' || a.v === 'bar')) { r.mode = a.v; r.pair = null; bump(r); } return;
+      case 'drank': case 'pass': return ticketAction(r,id,a);
       case 'shield': if (g && r.ph === 'king' && p.shield && id !== g.king && isIn(r, id)) { p.shield = 0; g.safe.push(id); bump(r); } return;
       case 'catch': if (g && r.ph === 'chat' && a.v) caught(r, id, a.v.id, a.v.k); return;
       case 'uncatch': if (g && r.ph === 'chat') uncaught(r, id); return;
@@ -343,7 +536,7 @@
       case 'level': if(host && r.ph==='lobby' && r.game==='word' && Object.hasOwn(LEVELS,a.v) && typeof a.v==='string'){r.level=a.v;bump(r);} return;
       case 'time': if (host && r.ph==='lobby' && (r.game==='word' || r.game==='taboo') && TIMES.includes(a.v)) { r.askMin = a.v; bump(r); } return; // มีผลตาถัดไป
       case 'kingOn': if (host) { r.kingOn = !r.kingOn; bump(r); } return;
-      case 'lobby': if (host) { r.ph = 'lobby'; r.g = null; r.end = 0; bump(r); } return;
+      case 'lobby': if (host&&a.n===r.turnNo) { r.pair=null;r.card=null;r.g=null;phase(r,'lobby'); } return;
       case 'kick': if (host && a.v !== id && r.ph === 'lobby') { r.P = r.P.filter(x => x.id !== a.v); bump(r); } return;
       case 'force': if (host && g && r.ph !== 'result' && a.n === r.turnNo) r.ph === 'bomb' ? pass(r) : next(r); return;
       case 'leave': p.gone = true; p.on = false; if (!g || r.ph === 'lobby' || r.ph === 'result' || !isIn(r, id)) r.P = r.P.filter(x => x !== p); bump(r); passHost(r); if (g && r.ph !== 'result' && r.ph !== 'lobby') { if (!r.P.some(x => x.in && !x.gone)) { r.ph = 'lobby'; r.g = null; } else if (SMALL.includes(r.game) && r.ph !== 'king') left(r, id); else check(r); } return;
@@ -393,11 +586,13 @@
         ...(r.ph==='result'&&g&&g.awards[p.id]?g.awards[p.id]:{}), on: p.on, sh: !!p.shield, h: p.id === r.host, dead: !!g && g.dead.includes(p.id) })), todo: null };
     o.completed=r.completed; o.level=r.level;
     o.kingOn = r.kingOn; o.askMin = r.askMin; o.times = TIMES;
-    o.mode = r.mode; o.me.shield = !!me.shield; o.cap = SIPCAP;
+    o.mode = r.mode; o.me.dry=me.dry; o.me.shield = !!me.shield; o.cap = SIPCAP;
     if (r.pair && (g || r.ph === 'pair')) o.pair = r.pair.map(pub);
-    if (r.ph === 'card') o.card = r.card;
+    if (r.ph === 'card') o.card = r.card.poll ? pollView(r,id,pub) : r.card;
     if (!g) return o;
-    if (g.tick.length) o.tick = g.tick.map(x => ({ ...pub(x.id), kind: x.kind, k: x.n, why: x.why, m: x.m }));
+    if(g.tick.length)o.tick=g.tick.filter(t=>P(r,t.id)&&!P(r,t.id).gone).map(t=>t.id===id?
+      {...pub(id),kind:t.kind,k:t.n,why:t.why,m:t.m,event:t.event,duo:!!t.duo}:
+      {...pub(t.id),kind:t.kind==='shield'?'shield':'card'});
     if (g.safe.length) o.safe = g.safe.map(pub);
     if (g.lucky && r.ph === 'result') o.lucky = pub(g.lucky);
     if (g.king) o.king = pub(g.king);
@@ -467,6 +662,7 @@
   /* บอทสำหรับโหมดลองกดคนเดียว */
   function bot(v) {
     const n = v.no, any = a => a[rnd(a.length)];
+    if (v.ph==='card' && v.card?.poll && !v.card.teams && v.card.mine==null)return {t:'pickPoll',v:rnd(2),n};
     if (v.ph === 'chat') { const x = any(v.tb.w.filter(p => p.w)); return x && !rnd(700) ? { t: 'catch', v: { id: x.id, k: x.k }, n } : null; }
     switch (v.todo) {
       case 'reveal': case 'turn': case 'talk': case 'king': case 'bomb': case 'night-vil': case 'night-saw': return { t: 'ok', n };

@@ -326,3 +326,76 @@ dialog h2+p {margin-top: 7px}
 .end .tick {padding: 9px 12px}
 .end .tick>svg {width: 38px; height: 38px}
 .end .others {text-align: center}
+
+/* Night-out cards, private preferences and simultaneous vote */
+.nightout {--key: #ffc975; --apricot: #ffc975}
+.mode [data-v=bar][aria-pressed=true] {background: #ffca79}
+.barbadge,.polltitle,.barline,.baractions,.partners,.dry,.warmup,.teamhead,.pickside {
+ display: flex; align-items: center; gap: 10px
+}
+.barbadge {color: var(--key); font-size: 14px; font-weight: 650; gap: 5px}
+.barbadge svg {width: 25px; height: 29px}
+.barintro {text-align: center}
+.barintro svg {width: 84px; height: 84px}
+.barintro h2 {font-size: 25px}
+.barintro b {color: #ffca79}
+.barintro p {margin: 10px 0; color: #e6e4e4}
+.barintro small {display: block; color: var(--dim); font-size: 14px}
+.barintro+.b .go {background: #ffca79}
+.barinfo {width: 100%; background: #18140f; border: 1px solid #3d3021; border-radius: 20px; padding: 12px 13px 6px; text-align: left}
+.barline svg {flex: none; width: 46px; height: 46px}
+.barline b {font-size: 17px; color: var(--key)}
+.barline p,.baractions small {font-size: 14px; color: #cdc4b7}
+.baractions {margin-top: 9px; justify-content: space-between; border-top: 1px solid #352e25; padding: 6px 0 0; gap: 4px}
+.baractions button {font-size: 14px; line-height: 1.35; padding: 4px 6px; min-height: 44px}
+.dry,.warmup {justify-content: center; background: none; gap: 7px}
+.dry {color: var(--dim); font-weight: 550}
+.dry i {width: 34px; height: 21px; background: #484748; padding: 3px; border-radius: 20px; flex: none}
+.dry i:after {content:""; display: block; width: 15px; height: 15px; border-radius: 50%; background: #eee; transition: transform .18s}
+.dry[aria-pressed=true] {color: #d2fa82}
+.dry[aria-pressed=true] i {background: #d2fa82}
+.dry[aria-pressed=true] i:after {transform: translateX(13px);background:#19210b}
+.warmup {color: var(--ink); background: #352d43; border-radius: 14px}
+.warmup svg {width: 29px; height: 26px; flex: none}
+.tick {box-shadow: none; border: 1px solid #81592a; background: #251a0d; gap: 5px 11px}
+.tick b,.tick p,.task {overflow-wrap: anywhere}
+.tick b {color: #ffd089}
+.tick .instead,.tick .task {grid-column: 1/-1; font-size: 15px; color:#f1dfc6}
+.tick.skit {background: #221d30; border-color: #5f4786}
+.tick.skit b {color: #d1b9ff}
+.tick .task {font-weight: 650; color: #fff; font-size: 17px; margin-top: 4px}
+.tick .tb button {background: #ffca79; font-size: 15px; padding: 7px 5px}
+.tick.skit .tb button:first-child {background: #d1b9ff; color:#241538}
+.tick .tb button+button {background: #ffffff12; color: var(--ink)}
+.partners {justify-content: center; border: 1px solid #443324; border-radius: 30px; padding: 20px 28px; background: #19130e}
+.partners span {font-size: 36px; color: var(--key)}
+.partners .av {width: clamp(74px,23vw,102px);height: clamp(74px,23vw,102px)}
+.polltitle {flex-direction: column; color: #d4c1ff; font-size: 16px; font-weight: 650; gap: 4px}
+.polltitle svg {width: 85px; height: 63px}
+.poll {display: grid; gap: 12px; width: 100%; margin-top: 8px}
+.poll .side0 {--accent: #ceb5ff; --surface:#221933}
+.poll .side1 {--accent: #d2fa82; --surface:#1b2510}
+.pickside,.team {text-align: left; border-radius: 20px; border: 1px solid #333; padding: 15px}
+.pickside {min-height: 84px; font-size: 19px; padding: 14px; background: var(--surface); gap: 15px}
+.pickside span,.teamhead span {display: grid; place-items: center; width: 44px; height: 44px; flex: none; background: var(--accent); color: #151313; border-radius: 15px; font-size: 22px; font-weight: 800}
+.pickside[aria-pressed=true] {border-color: var(--accent)}
+.pickside[disabled] {cursor: default}
+.pickside[disabled][aria-pressed=false] {filter: grayscale(1); opacity: .55}
+.poll .voted,.meter {height: 6px; width: 100%; border-radius: 12px; overflow: hidden; background: var(--line); margin: 9px 0 0}
+.voted span,.meter i {display: block; height: 100%; border-radius: 12px; background: var(--accent,var(--key))}
+.team {background: #151517; border-color: #28282b}
+.teamhead span {width: 32px; height: 32px; border-radius: 10px; font-size: 18px}
+.teamhead b {font-size: 17px; line-height: 1.45}
+.teamhead strong {color: var(--accent); margin-left: auto; white-space: nowrap; flex: none}
+.team p {font-size: 14px; color: #c1c1c7; margin: 9px 0 0}
+.team p b {color: var(--accent)}
+.meter {height: 9px; margin-top: 12px}
+.meter i {transform-origin: left; animation: revealvote .48s ease-out}
+@keyframes revealvote {from {transform: scaleX(0)}}
+.banter {font-size: 16px; font-weight: 550; padding: 8px 13px; color: #e9e0fb}
+@media (max-width:355px) {
+ .baractions button {font-size: 13px; padding-inline: 4px; gap: 5px}
+ .baractions small {font-size: 12px}
+ .warmup svg {width: 24px}
+ .tick .task {font-size: 15px}
+}
