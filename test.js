@@ -291,7 +291,7 @@ const mode=(game,n,m)=>{const t=table(game,n);t.host('mode',m);assert.equal(t.r.
 const mineOf=(t,id)=>t.view(id).tick?.find(x=>x.id===id);
 const rested=r=>r.P.forEach(p=>p.last=0);
 
-test('time bomb: a blast knocks you out, the fuse stays secret, one counter each, survivors win',()=>{
+test('time bomb: a blast knocks you out, the fuse stays secret, survivors win',()=>{
   const {r,view,act,host}=table('bomb',6);
   act(r.P[1].id,'start');assert.equal(r.ph,'lobby');host('start');const out=[];
   for(let n=0;n<3;n++){
@@ -300,9 +300,8 @@ test('time bomb: a blast knocks you out, the fuse stays secret, one counter each
     assert(fuse-Date.now()>lo*1000-900&&fuse-Date.now()<=hi*1000);
     for(const p of r.P){const v=view(p.id);assert.equal(v.left,null);assert(!JSON.stringify(v).includes(String(fuse)));assert(!JSON.stringify(v).includes(String(r.g.hotAt)));assert.equal(v.todo,p.id===r.g.hold?'bomb':null);assert(!v.hot)}
     E.tick(r,r.g.hotAt);assert.equal(r.ph,'bomb');assert(view().hot);
-    const a=r.g.hold,b=view().nx.id;act(a,'back');assert.equal(r.g.hold,a);
+    const a=r.g.hold,b=view().nx.id;
     act(b,'ok');assert.equal(r.g.hold,a);act(a,'ok');assert.equal(r.g.hold,b);assert.equal(r.end,fuse);
-    if(n===0){assert.equal(view(b).back.id,a);assert(!view(a).back);act(b,'back');assert.equal(r.g.hold,a);act(a,'back');assert.equal(r.g.hold,b);assert(!view(b).back);act(b,'back');assert.equal(r.g.hold,b)}
     const x=r.g.hold;out.push(x);E.tick(r,fuse);assert.equal(r.ph,'boom');assert(view(x).me.out);E.tick(r,r.end);
     assert(!out.includes(r.g.hold)||r.ph==='result');
   }
@@ -336,7 +335,7 @@ test('forbidden word: three hearts, double loss at the end, last catch can still
   const [a,b]=r.g.ids.filter(i=>i!==r.host),hp=i=>view().tb.w.find(x=>x.id===i).hp;
   act(b,'catch',{id:a,k:0});assert.equal(hp(a),2);
   r.end=Date.now()+29000;E.tick(r,Date.now());assert(view().tb.hell);assert.equal(r.ph,'chat');
-  act(b,'catch',{id:a,k:1});assert.equal(r.ph,'ko');assert.equal(hp(a),0);assert.equal(view().tb.ko.id,a);
+  r.g.hitAt={};act(b,'catch',{id:a,k:1});assert.equal(r.ph,'ko');assert.equal(hp(a),0);assert.equal(view().tb.ko.id,a);
   act(r.g.ids.find(i=>![a,b,r.host].includes(i)),'uncatch');assert.equal(r.ph,'ko');
   act(b,'uncatch');assert.equal(r.ph,'chat');assert.equal(hp(a),2);assert(r.end-Date.now()>25000&&r.end-Date.now()<30000);assert.equal(r.dur,120);
   act(b,'catch',{id:a,k:r.g.k[a]});E.tick(r,r.end);assert.equal(r.ph,'result');assert.deepEqual(r.g.lose,[a]);
@@ -347,7 +346,7 @@ test('kid mode: one random loser per game, whoever drank least goes first, a car
   const t=mode('bomb',6,'kid'),{r,host,view,act}=t,play=()=>{host('start');while(r.ph!=='result'){assert(!view().tick);E.tick(r,r.end)}};
   play();assert.equal(r.g.lose.length,3);assert.equal(r.g.tick.length,1);const one=r.g.tick[0].id;assert(r.g.lose.includes(one));
   assert.equal(view().drinks.length,1);assert.equal(view().lot.length,3);
-  const event=mineOf(t,one).event;act(r.g.ids.find(i=>i!==one),'drank',event);assert.equal(mineOf(t,one).kind,'drink');
+  const event=mineOf(t,one).event;
   H(r,one).shield=1;act(one,'card',event);assert.equal(mineOf(t,one).kind,'card');assert.equal(H(r,one).shield,0);
   const next=r.g.tick.find(x=>x.kind==='drink');assert(next&&r.g.lose.includes(next.id)&&next.id!==one);assert.equal(r.g.sips[one],0);
   for(let k=0;k<20;k++){rested(r);play();assert(r.g.tick.filter(x=>x.kind==='drink').length===1);
@@ -360,8 +359,6 @@ test('devil mode: every slip costs one, same moment is merged, rest within a min
   const wrong=role('main')[0];for(const i of r.g.ids)act(i,'vote',i===wrong?role('main')[1]:wrong);
   assert.equal(r.g.side,'bad');const a=role('main')[1];
   assert.deepEqual(mineOf(t,a).why,['ฝั่งแพ้','โหวตผิดตัว']);assert.equal(r.g.sips[a],1);assert.equal(r.g.tick.length,role('main').length);
-  const e=mineOf(t,a).event;act(a,'pass',e);assert.equal(mineOf(t,a).kind,'skip');assert.equal(view(wrong).tick.find(x=>x.id===a).kind,'done');
-  assert.equal(r.g.sips[a],0);act(a,'drank',e);assert.equal(mineOf(t,a).kind,'skip');
   const d=mode('dice',3,'devil');d.host('start');let by,seen=0;const lose=x=>{d.act(d.r.g.cur,'bid',{n:d.view().least,f:1});d.r.g.bid.by=x;d.r.g.bid.n=99;d.act(d.r.g.ids.find(i=>i!==x),'liar');assert.equal(d.r.ph,'open')};
   const x=d.r.g.ids[0];lose(x);assert.equal(mineOf(d,x).kind,'drink');E.tick(d.r,d.r.end);lose(x);assert.equal(mineOf(d,x).kind,'rest');assert.equal(d.r.g.sips[x],1);
   for(const game of Object.keys(E.GAMES))for(const m of ['kid','tipsy','devil'])for(let k=0;k<14;k++){
@@ -432,10 +429,29 @@ test('practice: forbidden words are spoken on screen, wrong calls are refused, s
   const pts=t.read().P.map(p=>p.s);t.send('lobby');t.send('game','wolf');assert.deepEqual(t.read().P.slice(0,pts.length).map(p=>p.s),pts);
 });
 
-test('practice bomb: only a new word in the category passes it on',()=>{
-  const t=solo('bomb');t.send('start');t.send('advance');const v=t.read();assert.equal(v.ph,'bomb');assert.equal(v.todo,'bomb');assert.equal(v.say.length,3);
-  let ok=0;for(const w of v.say){if(t.read().todo!=='bomb')break;try{t.send('say',w);ok++}catch(e){assert.match(e.message,/ซ้ำ|ไม่ใช่/)}}
-  assert.equal(ok,1);assert.notEqual(t.read().hold.id,v.me.id);assert.match(t.read().line,/พูดว่า/);
+test('practice bomb: one button passes it on and the bots speak',()=>{
+  const t=solo('bomb');t.send('start');t.send('advance');const v=t.read();assert.equal(v.todo,'bomb');assert(!v.say);
+  t.send('ok');assert.notEqual(t.read().hold.id,v.me.id);assert.match(t.read().line,/พูดว่า/);
+});
+
+test('one tap is enough: no double catch for the same slip, votes can change until everyone has voted',()=>{
+  const t=table('taboo',5),{r,act,host}=t;host('start');const [a,b,c]=r.g.ids.filter(i=>i!==r.host);
+  act(b,'catch',{id:a,k:0});act(c,'catch',{id:a,k:1});assert.equal(r.g.hits[a],1);r.g.hitAt[a]-=2600;act(c,'catch',{id:a,k:1});assert.equal(r.g.hits[a],2);
+  const q=table('duck',5);q.start();q.discuss();const [x,y,z]=q.r.g.ids;
+  q.act(x,'vote',y);assert.equal(q.view(x).myvote,y);assert.equal(q.view(y).myvote,null);q.act(x,'vote',z);assert.equal(q.r.g.votes[x],z);q.act(x,'vote',x);assert.equal(q.r.g.votes[x],z);
+  assert.equal(q.view(x).dn,1);assert.equal(q.r.ph,'vote');
+});
+
+test('after a royal order the host goes straight to the next game',()=>{
+  const t=mode('bomb',4,'devil'),{r,host,act,view}=t;host('start');while(r.ph!=='result')E.tick(r,r.end);
+  host('king');const k=r.g.king;host('start');assert.equal(r.ph,'king');assert.equal(view(k).todo,'king');
+  act(k,'order',{i:E.ORDERS.findIndex(o=>o.next&&!o.pick&&!o.k),ids:[]});assert.equal(view(k).todo,null);
+  act(r.P.find(p=>p.id!==r.host).id,'start');assert.equal(r.ph,'king');host('start');assert.equal(r.ph,'arm');assert(view().rule);
+});
+
+test('a drink notice in the chat goes away by itself',()=>{
+  const t=mode('taboo',4,'devil'),{r,act,host}=t;host('start');const [a,b]=r.g.ids;act(b,'catch',{id:a,k:0});assert(mineOf(t,a));
+  r.g.tick[0].at-=9500;E.tick(r,Date.now());assert(!mineOf(t,a));assert.equal(r.g.sips[a],1);
 });
 
 const bombs=(t,lose)=>{const {r}=t;t.host('start');let n=0;while(r.ph!=='result'){if(r.ph==='bomb'){const x=lose.find(i=>r.g.hp[i]>0);if(x)r.g.hold=x}E.tick(r,r.end);assert(++n<60)}};

@@ -132,7 +132,7 @@
     let base = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 12); if (!base) throw new Error('ใส่ชื่อเล่นก่อนนะ');
     let n = base, i = 2; while (r.P.some(p => p.n === n)) n = base + ' ' + i++;
     let c = 0; while (r.P.some(p => p.c === c)) c++; // ตัวการ์ตูนประจำตัว
-    const p = { c, id: rid(6), tok: tok || rid(24), n, dry: false, last: 0, head: 0, shield: 0, streak: 0, score: 0, wins:0, played:0, byGame:Object.fromEntries(Object.keys(GAMES).map(k=>[k,0])), on: true, in: false, gone: false };
+    const p = { c, id: rid(6), tok: tok || rid(24), n, last: 0, head: 0, shield: 0, streak: 0, score: 0, wins:0, played:0, byGame:Object.fromEntries(Object.keys(GAMES).map(k=>[k,0])), on: true, in: false, gone: false };
     if (r.completed > 0 && r.P.length) p.score = p.head = Math.min(...r.P.map(x => x.score)); // มาทีหลังเริ่มเท่าคนแต้มน้อยสุด
     r.P.push(p); if (!P(r, r.host)) r.host = p.id; bump(r); return p;
   }
@@ -172,22 +172,20 @@
       give('lead', n <= 8 ? 1 : 2); give('guess', rest.length);
     }
     if (r.game === 'wolf') { give('wolf', n <= 6 ? 1 : n <= 10 ? 2 : n <= 14 ? 3 : 4); give('doc', 1); give('seer', 1); give('vil', rest.length); g.day = 0; g.saw = []; }
-    if (r.game === 'bomb') { g.hp = Object.fromEntries(ids.map(i => [i, n === 2 ? 2 : 1])); g.back = {}; g.hold = ids[0]; g.hits = {}; g.n = 0; return arm(r); }
+    if (r.game === 'bomb') { g.hp = Object.fromEntries(ids.map(i => [i, n === 2 ? 2 : 1])); g.hold = ids[0]; g.hits = {}; g.n = 0; return arm(r); }
     if (r.game === 'dice') { const k = n === 2 ? 5 : n <= 4 ? 4 : 3; g.dice = Object.fromEntries(ids.map(i => [i, k])); g.cur = ids[0]; return shake(r); }
-    if (r.game === 'taboo') { g.hits = {}; g.hell = false; g.k = {}; g.tw = {}; g.log = []; g.chats = shuf([...CHATS]).slice(0, 12); ids.forEach(i => { g.k[i] = 0; fresh(r, i); }); return phase(r, 'chat', r.askMin * 60); }
+    if (r.game === 'taboo') { g.hits = {}; g.hitAt = {}; g.hell = false; g.k = {}; g.tw = {}; g.log = []; g.chats = shuf([...CHATS]).slice(0, 12); ids.forEach(i => { g.k[i] = 0; fresh(r, i); }); return phase(r, 'chat', r.askMin * 60); }
     if (r.game === 'poker') { g.chips = Object.fromEntries(ids.map(i => [i, CHIPS])); g.rn = 0; return hand(r); }
     phase(r, 'reveal');
   }
 
   /* ระเบิดเวลา: เวลาบึ้มเป็นความลับ ห้ามส่งให้ผู้เล่น (ดู left ใน view) */
-  function arm(r) { const g = r.g; g.topic = draw(r, 'bomb', TOPICS); g.hot = false; g.prev = null; if (!here(r, g.hold) || !g.hp[g.hold]) g.hold = after(r); phase(r, 'arm', 7); }
+  function arm(r) { const g = r.g; g.topic = draw(r, 'bomb', TOPICS); g.hot = false; if (!here(r, g.hold) || !g.hp[g.hold]) g.hold = after(r); phase(r, 'arm', 7); }
   const here = (r, id) => { const p = P(r, id); return p && p.on && !p.gone; };
   const alive = r => stay(r).filter(i => r.g.hp[i] > 0);
   const bombs = r => r.g.ids.length === 2 ? BOMBS : Math.min(BOMBS, r.g.ids.length - 1);
   function after(r) { const a = r.g.ids, i = a.indexOf(r.g.hold); for (let k = 1; k < a.length; k++) { const x = a[(i + k) % a.length]; if (here(r, x) && r.g.hp[x] > 0) return x; } return r.g.hold; }
-  function pass(r, to) { const g = r.g, from = g.hold; g.hold = to || after(r); g.prev = from; r.done = {}; r.turnNo++; bump(r); }
-  // สวนกลับ: คนละครั้งต่อเกม ต้องเหลืออย่างน้อย 3 คน ไม่งั้นส่งต่อก็คือส่งกลับอยู่แล้ว
-  const canBack = r => { const g = r.g; return !g.back[g.hold] && g.prev && g.prev !== g.hold && alive(r).length > 2 && g.hp[g.prev] > 0 && here(r, g.prev); };
+  function pass(r) { r.g.hold = after(r); r.done = {}; r.turnNo++; bump(r); }
   function light(r) { const [a, b] = FUSE[Math.min(r.g.n, FUSE.length - 1)]; phase(r, 'bomb', a + Math.random() * (b - a)); r.g.hotAt = Date.now() + a * 1000; }
   function defused(r) { const w = alive(r); finish(r, w, w.length ? 'town' : 'none', stay(r).filter(i => !w.includes(i))); }
 
@@ -212,8 +210,9 @@
   /* คำต้องห้าม: ทุกคนเห็นคำของเพื่อน แต่ไม่เห็นของตัวเอง (ดู view) */
   function fresh(r, id) { const g = r.g; let w, i = 0; do w = draw(r, 'taboo', TABOO); while (Object.values(g.tw).includes(w) && ++i < 200); g.tw[id] = w; }
   function caught(r, by, id, k) {
-    const g = r.g; if (r.ph !== 'chat' || by === id || !stay(r).includes(id) || !stay(r).includes(by) || g.k[id] !== k) return; // k กันสองคนกดจับคำเดียวกันซ้ำ
+    const g = r.g; if (r.ph !== 'chat' || by === id || !stay(r).includes(id) || !stay(r).includes(by) || g.k[id] !== k || Date.now() - (g.hitAt[id] || 0) < 2500) return; // k กันสองคนกดจับคำเดียวกันซ้ำ
     const had = Object.fromEntries(r.P.map(p => [p.id, [p.shield, p.last]])), x = g.hell ? 2 : 1;
+    g.hitAt[id] = Date.now();
     g.undo = { sips: { ...g.sips }, had, tick: [...g.tick], rest: r.end - Date.now(), dur: r.dur };
     g.log.push({ id, by, w: g.tw[id], x, n: ++g.k[id] }); g.hits[id] = (g.hits[id] || 0) + x; fresh(r, id);
     if (g.hits[id] >= HEARTS) { g.ko = id; phase(r, 'ko', 9); } // ยังกดยกเลิกได้ระหว่างนี้
@@ -222,14 +221,14 @@
   }
   function uncaught(r, by) {
     const g = r.g, x = g.log[g.log.length - 1], u = g.undo; if (!x || !u || (x.by !== by && by !== r.host)) return;
-    g.log.pop(); g.hits[x.id] -= x.x; g.undo = null;
+    g.log.pop(); g.hits[x.id] -= x.x; g.undo = null; g.hitAt[x.id] = 0;
     if (r.ph === 'ko') { g.ko = null; phase(r, 'chat', Math.max(5, u.rest / 1000)); r.dur = u.dur; }
     g.sips = u.sips; g.tick = u.tick; r.P.forEach(p => { if (u.had[p.id]) [p.shield, p.last] = u.had[p.id]; }); bump(r);
   }
   const mouths = r => rank(r, Object.fromEntries(stay(r).map(i => [i, -Math.min(HEARTS, r.g.hits[i] || 0)])));
 
   /* วงเหล้า: ครั้งละ 1 ช็อตต่อคน รวมทุกเหตุที่เกิดพร้อมกัน  tick = ใบสรุปของรอบนั้น
-     kind: drink ต้องดื่ม, done ดื่มแล้ว, skip ขอผ่าน, card ใช้การ์ด, rest เพิ่งดื่มไปหรือครบโควตา */
+     kind: drink ต้องดื่ม (ไม่ต้องกดยืนยัน), card ใช้การ์ด, rest เพิ่งดื่มไปหรือครบโควตา */
   const resting = (r, id) => (r.g.sips[id] || 0) >= SIPCAP || Date.now() - P(r, id).last < REST;
   function deal(r, id, why, event) {
     const g = r.g, p = P(r, id); if (!p || p.gone || !g.ids.includes(id)) return null;
@@ -253,9 +252,7 @@
   function ticketAction(r, id, a) {
     const g = r.g; if (!g || r.mode === 'fun' || a.n !== r.turnNo) return;
     const t = g.tick.find(x => x.id === id && x.event === a.v), p = P(r, id); if (!t || t.kind !== 'drink') return;
-    if (a.t === 'drank') { t.kind = 'done'; return bump(r); }
     const back = () => { g.sips[id]--; r.drunk[id]--; p.last = t.last; };
-    if (a.t === 'pass') { t.kind = 'skip'; back(); return bump(r); }
     if (!p.shield || g.rule?.k === 'nocard') return;
     const to = mirrors(r, id);
     if (to && (!a.to || !to.includes(a.to))) return;
@@ -449,12 +446,11 @@
     switch (a.t) {
       case 'game': if (host && (r.ph === 'lobby' || r.ph === 'result') && typeof a.v==='string' && Object.hasOwn(GAMES,a.v)) { r.game = a.v; r.ph = 'lobby'; r.g = null; bump(r); } return;
       case 'start':
-        if(host && (r.ph==='lobby'||r.ph==='result') &&
+        if(host && (r.ph==='lobby'||r.ph==='result'||(r.ph==='king'&&g.order)) &&
            a.n===r.turnNo)start(r);
         return;
-      case 'dry': if (typeof a.v === 'boolean') { p.dry = a.v; bump(r); } return; // แก้วไม่มีแอลกอฮอล์ รู้เฉพาะเจ้าตัว
       case 'mode': if (host && r.ph === 'lobby' && typeof a.v === 'string' && Object.hasOwn(MODES, a.v)) { if ((r.mode === 'fun') !== (a.v === 'fun')) r.rule = null; r.mode = a.v; bump(r); } return;
-      case 'drank': case 'pass': case 'card': return ticketAction(r, id, a);
+      case 'card': return ticketAction(r, id, a);
       case 'shield': // การ์ดป้องกัน ใช้ปฏิเสธคำสั่งพระราชา
         if (r.ph === 'final') { const f = r.fin; if (f.step === 'end' && p.shield && !f.safe.includes(id) && finHit(r).includes(id)) { p.shield = 0; f.safe.push(id); bump(r); } return; }
         if (g && r.ph === 'king' && g.order && p.shield && id !== g.king && isIn(r, id) && (!g.order.ids.length || g.order.ids.includes(id))) { p.shield = 0; g.safe.push(id); if (r.rule && r.rule.ids.includes(id)) r.rule = null; bump(r); } return;
@@ -473,13 +469,13 @@
       case 'force': if (host && g && r.ph !== 'result' && a.n === r.turnNo) r.ph === 'bomb' ? pass(r) : next(r); return;
       case 'leave': p.gone = true; p.on = false; if (!g || r.ph === 'lobby' || r.ph === 'result' || !isIn(r, id)) r.P = r.P.filter(x => x !== p); bump(r); passHost(r); if (g && r.ph !== 'result' && r.ph !== 'lobby') { if (!r.P.some(x => x.in && !x.gone)) { r.ph = 'lobby'; r.g = null; } else if (SMALL.includes(r.game) && r.ph !== 'king') left(r, id); else check(r); } return;
     }
+    if (r.ph === 'vote' && a.t === 'vote' && a.n === r.turnNo && r.done[id] && g.votes[id] && g.cand.includes(a.v) && a.v !== id) { g.votes[id] = a.v; return bump(r); }
     if (!must || a.n !== r.turnNo) return; // กันกดซ้ำหรือกดค้างจากหน้าก่อน
     if (r.ph === 'king') { if (a.t === 'order') return order(r, a.v); if (a.t === 'ok' && g.order) return done(); return; }
     if (a.t === 'ok' && ['reveal', 'turn', 'talk'].includes(r.ph)) return done();
     if (r.ph === 'dice') { if (a.t === 'bid') bid(r, id, a.v); return; }
     if (r.ph === 'hand') { if (a.t === 'fight' || a.t === 'fold') { g.pick[id] = a.t; done(); } return; }
     if (a.t === 'vote' && r.ph === 'vote' && g.cand.includes(a.v) && a.v !== id) { g.votes[id] = a.v; return done(); }
-    if (r.ph === 'bomb' && a.t === 'back' && canBack(r)) { const to = g.prev; g.back[id] = 1; g.flip = (g.flip || 0) + 1; return pass(r, to); }
     if (r.ph === 'bomb' && a.t === 'ok') return pass(r);
     if (r.ph === 'ask') { if (a.t === 'solved') { g.re = false; g.solved = true; return vote(r, live(r)); } if (a.t === 'giveup') return finish(r, [], 'none'); }
     if (r.ph === 'guess' && a.t === 'guess' && g.list.includes(a.v)) { g.said = a.v; return a.v === g.place ? finish(r, [id], 'bad') : next(r); }
@@ -496,6 +492,7 @@
     if (r.end && now >= r.end) { r.end = 0; return next(r); }
     if (r.ph === 'bomb' && !g.hot && now >= g.hotAt) { g.hot = true; bump(r); } // พ้นช่วงปลอดภัยแล้ว บึ้มได้ทุกเมื่อ
     if (r.ph === 'chat' && !g.hell && r.end - now <= HELL * 1000) { g.hell = true; bump(r); }
+    if (r.ph === 'chat' && g.tick.some(t => now - t.at > 9000)) { g.tick = g.tick.filter(t => now - t.at <= 9000); bump(r); } // ใบดื่มหายเอง
   }
 
   const ROLE = { wolf: 'หมาป่า', doc: 'หมอ', seer: 'นักพยากรณ์', vil: 'ชาวบ้าน' };
@@ -526,7 +523,7 @@
     o.finished=r.finished; o.goal=r.goal; o.goals=GOALS; o.night=nightOver(r); o.final=g?g.final:lastGame(r);
     const boss=g?g.boss:leader(r); if(boss&&P(r,boss))o.boss=pub(boss);
     o.askMin = r.askMin; o.times = TIMES;
-    o.mode = r.mode; o.me.dry = me.dry; o.me.shield = !!me.shield; o.me.near = me.streak > 0; o.cap = SIPCAP;
+    o.mode = r.mode; o.me.shield = !!me.shield; o.me.near = me.streak > 0; o.cap = SIPCAP;
     const rule = r.ph === 'lobby' || r.ph === 'king' || !g ? r.rule : g.rule; if (rule) o.rule = { k: rule.k, t: rule.t, mine: rule.ids.includes(id) };
     if (r.ph === 'result' && r.rule) o.nextRule = r.rule.t;
     if (r.ph === 'final') {
@@ -538,7 +535,7 @@
     if (!g) return o;
     if (g.tick.length) o.tick = g.tick.filter(t => P(r, t.id) && !P(r, t.id).gone).map(t => t.id === id
       ? { ...pub(id), kind: t.kind, why: t.why, event: t.event, to: t.to ? pub(t.to).n : undefined, mirror: t.kind === 'drink' && me.shield ? (mirrors(r, id) || []).map(pub) : undefined, nocard: g.rule?.k === 'nocard' }
-      : { ...pub(t.id), kind: t.kind === 'skip' ? 'done' : t.kind, why: t.why, to: t.to ? pub(t.to).n : undefined }); // ใครขอผ่าน เพื่อนไม่เห็น
+      : { ...pub(t.id), kind: t.kind, why: t.why, to: t.to ? pub(t.to).n : undefined });
     if (r.ph === 'result' && r.mode !== 'fun') { o.drinks = stay(r).filter(i => g.sips[i]).map(i => ({ ...pub(i), x: g.sips[i] })).sort((a, b) => b.x - a.x); if (r.mode === 'kid') o.lot = g.lot ? g.lot.filter(i => P(r, i)).map(pub) : []; }
     if (g.safe.length) o.safe = g.safe.map(pub);
     if (g.lucky.length && r.ph === 'result') o.lucky = g.lucky.filter(i => P(r, i)).map(pub);
@@ -570,11 +567,11 @@
       const open = r.ph === 'show' || r.ph === 'result' || r.ph === 'king';
       o.pk = stay(r).map(i => ({ ...pub(i), chips: g.chips[i], card: open || i !== id ? g.hand[i] : null, done: !!g.pick[i], ...(open ? { pick: g.pick[i] || 'fold', gain: g.gain[i] } : {}) })); o.rn = g.rn + 1; o.hands = HANDS;
     }
-    if (r.game === 'bomb') { o.topic = g.topic; o.hold = pub(g.hold); o.nx = pub(after(r)); o.bn = g.n; o.bt = bombs(r); o.hot = !!g.hot; o.flip = g.flip || 0; o.hp = stay(r).map(i => ({ ...pub(i), hp: g.hp[i], max: g.ids.length === 2 ? 2 : 1 })); if (r.ph === 'bomb' && id === g.hold && canBack(r)) o.back = pub(g.prev); if (r.ph === 'result') o.hits = g.ids.filter(i => g.hits[i]).map(i => ({ ...pub(i), x: g.hits[i] })); }
+    if (r.game === 'bomb') { o.topic = g.topic; o.hold = pub(g.hold); o.nx = pub(after(r)); o.bn = g.n; o.bt = bombs(r); o.hot = !!g.hot; o.hp = stay(r).map(i => ({ ...pub(i), hp: g.hp[i], max: g.ids.length === 2 ? 2 : 1 })); if (r.ph === 'result') o.hits = g.ids.filter(i => g.hits[i]).map(i => ({ ...pub(i), x: g.hits[i] })); }
     if (r.ph === 'ask') { o.ans = pub(g.ans); }
     if (r.ph === 'talk' && r.game === 'wolf') { o.bit = g.bit ? pub(g.bit) : null; o.day = g.day; }
     if (r.ph === 'vote' && r.game==='word' && g.solved) o.word=g.word;
-    if (r.ph === 'vote') { o.cand = g.cand.filter(i => i !== id).map(pub); o.re = g.re; }
+    if (r.ph === 'vote') { o.cand = g.cand.filter(i => i !== id).map(pub); o.re = g.re; o.myvote = g.votes[id] || null; }
     if (r.ph === 'dayend') { o.out = g.out ? pub(g.out) : null; o.outWolf = g.role[g.out] === 'wolf'; }
     if (r.ph === 'guess') o.spy = pub(g.out);
     if (r.ph === 'night') {
@@ -587,7 +584,7 @@
         }));
       }
     }
-    if (must) {
+    if (must && !(r.ph === 'king' && g.order)) {
       o.todo = r.ph;
       if (r.ph === 'guess') o.list = g.list;
       if (r.ph === 'night') {
@@ -611,7 +608,7 @@
   function bot(v) {
     const n = v.no, any = a => a[rnd(a.length)];
     const t = v.tick && v.tick.find(x => x.id === v.me.id && x.kind === 'drink');
-    if (t) return v.me.shield && !t.nocard ? { t: 'card', v: t.event, to: t.mirror.length ? any(t.mirror).id : undefined, n } : { t: 'drank', v: t.event, n };
+    if (t && v.me.shield && !t.nocard) return { t: 'card', v: t.event, to: t.mirror.length ? any(t.mirror).id : undefined, n };
     if (v.todo === 'pal') return { t: 'pal', v: any(v.cand).id, n };
     if (v.todo === 'finorder' || (v.ph === 'king' && v.todo && !v.order)) { const ok = v.todo === 'finorder' ? finFits : fits, a = ORDERS.map((o, i) => i).filter(i => ok(ORDERS[i], v.mode, v.men.length)), i = any(a); if (i == null) return { t: 'order', v: { i: 'own' }, n }; return { t: 'order', v: { i, ids: shuf([...v.men]).slice(0, ORDERS[i].pick || 0).map(x => x.id) }, n }; }
     if (v.call && !v.todo) { const own = v.cup.filter(x => x === v.bid.f).length; return v.bid.n > own + (v.sum - v.cup.length) / 6 + 2 ? { t: 'liar', n } : null; }
@@ -672,7 +669,7 @@
   function dialogue(r,v){
     const g=r.g;
     if(!g)return;
-    if(v.ph==='bomb'){if(v.todo)v.say=g.say;else v.line=v.hold.n+' พูดว่า “'+g.word+'”'}
+    if(v.ph==='bomb'){if(!v.todo)v.line=v.hold.n+' พูดว่า “'+g.word+'”'}
     if(v.ph==='ask')v.line='ตัวอย่างคำถามจากบอท “ของสิ่งนี้เจอในบ้านได้ไหม?”';
     if(v.ph==='chat'&&g.talk){v.line=g.talk.line;v.say=g.talk.say}
     if(v.ph==='talk'&&v.game==='wolf'&&v.todo){
@@ -710,14 +707,11 @@
         active.topic=topic;active.pool=examples.split(' ');active.used=[];active.spoke=0;
       }
       if(r.ph==='bomb'&&active.cutNo!==active.n){active.cutNo=active.n;r.end=Math.min(r.end,Date.now()+24000);active.hotAt=Math.min(active.hotAt,Date.now()+8000)}
-      if(r.ph==='bomb'&&active.spoke!==r.turnNo){ // บอทพูดคำจริงในหมวด ส่วนคุณเลือกคำเอง มีคำหลอกปนมา
+      if(r.ph==='bomb'&&active.spoke!==r.turnNo){ // คำที่บอทพูด
         active.spoke=r.turnNo;
         let left=active.pool.filter(x=>!active.used.includes(x));if(left.length<2){active.used=active.used.slice(-1);left=active.pool.filter(x=>!active.used.includes(x))}
         const word=left[rnd(left.length)];
-        if(active.hold===me.id){
-          const other=trainingTopics.filter(t=>t[0]!==active.topic).flatMap(t=>t[1].split(' ')).filter(x=>!active.pool.includes(x));
-          active.say=shuf([word,active.used.length?active.used[rnd(active.used.length)]:other[0],other[1+rnd(other.length-1)]]);
-        }else{active.word=word;active.used.push(word)}
+        active.word=word;active.used.push(word);
       }
     }
     function resize(){
@@ -736,11 +730,6 @@
         size=a.v;resize();return;
       }
       if(a.t==='say'){
-        if(r.ph==='bomb'&&r.g.hold===me.id&&r.g.say?.includes(a.v)){
-          if(r.g.used.includes(a.v))throw new Error('ซ้ำ! มีคนพูด “'+a.v+'” ไปแล้ว');
-          if(!r.g.pool.includes(a.v))throw new Error('“'+a.v+'” ไม่ใช่'+r.g.topic);
-          r.g.used.push(a.v);act(r,me.id,{t:'ok',n:r.turnNo});
-        }
         if(r.ph==='chat'&&r.g.talk?.say?.includes(a.v)){
           const hit=a.v.includes(r.g.tw[me.id]);
           r.g.talk={line:{who:'คุณ',text:a.v}};chatAt=Date.now()+(hit?5000:3500);
@@ -769,7 +758,7 @@
     }
     function step(now){
       prepare();tick(r,now);prepare();
-      if(r.g)for(const p of r.P.slice(1)){const t=r.g.tick.find(x=>x.id===p.id&&x.kind==='drink');if(t&&now-t.at>1800+p.c*350)act(r,p.id,bot(view(r,p.id)))} // บอทจัดการแก้วของตัวเอง
+      if(r.g)for(const p of r.P.slice(1)){const t=r.g.tick.find(x=>x.id===p.id&&x.kind==='drink');if(t&&p.shield&&r.g.rule?.k!=='nocard'&&now-t.at>1800+p.c*350)act(r,p.id,bot(view(r,p.id)))} // บอทใช้การ์ดป้องกัน
       if(['lobby','result'].includes(r.ph))return;
       if(turn!==r.turnNo){
         turn=r.turnNo;pending.clear();if(r.ph==='chat')chatAt=now+2500}

@@ -544,8 +544,6 @@ dialog .guide3+.b {position: sticky; bottom: -16px; margin-bottom: -12px; backgr
 .groups>.grp:nth-child(2) {animation-delay: .35s}
 .groups>.grp:nth-child(3) {animation-delay: .7s}
 .bill h3 {margin: 0; line-height: 1.4}
-.says.short {grid-template-columns: repeat(3,1fr)}
-.says.short button {padding: 8px 4px; min-height: 72px; font-size: 18px}
 
 /* ---------- จำนวนเกม ค่าหัว และจบคืน ---------- */
 .goalbox p {margin: 0 0 7px}
@@ -575,3 +573,6 @@ dialog .stakes {margin-top: 12px}
 .toll {display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; background: #251a0d; border: 1px solid #81592a; border-radius: 18px; padding: 11px 14px; font-size: 18px; font-weight: 650; color: #ffd089}
 .toll svg {width: 30px; height: 30px; flex: none}
 @media (prefers-reduced-motion:reduce) {.pod,.later {animation: none}}
+
+.setup .goalbox {margin: 4px 0 12px; text-align: center}
+.bill li em {white-space: nowrap}
