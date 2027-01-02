@@ -205,8 +205,6 @@ p.rl {font-size: 15px}
 .step button:disabled {opacity: .35}
 .step output {font-size: 22px; font-weight: 700}
 .liar {background: var(--bomb); color: #240503; min-height: 56px; font-size: 19px; border-radius: 18px}
-.liar.big {min-height: 110px; font-size: 25px; color: #240503}
-.go.huge.yes {background: var(--key); color: #131608}
 .cups {display: grid; grid-template-columns: repeat(auto-fit,minmax(138px,1fr)); gap: 8px; width: 100%}
 .cups>div {background: var(--card); border-radius: 16px; padding: 9px; border: 1.5px solid transparent}
 .cups .lose {border-color: var(--bomb)}
@@ -215,23 +213,30 @@ p.rl {font-size: 15px}
 .cups .row {gap: 5px}
 
 /* Forbidden words */
-.tc {width: 100%; max-width: 360px; background: #f6f6f6; color: #161616; border-radius: 24px; padding: 14px 18px 16px}
-.tc b {display: block; font-size: clamp(30px,9.4vw,42px); line-height: 1.4; font-weight: 800; overflow-wrap: anywhere}
-.tc p {font-size: 14px; font-weight: 600; color: #b3201b; margin: 4px 0 7px}
-.tc ul {list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; justify-content: center}
-.tc li {background: #ffdcd8; color: #7d130f; border-radius: 12px; padding: 4px 13px; font-weight: 650; font-size: 18px}
-.lastw {font-size: 15px; color: var(--dim)}
-.lastw.hit,.lg.hit {color: var(--key)}
-.lastw.foul,.lg.foul {color: var(--bomb)}
-.chip.lg {padding-left: 13px}
-p.big {font-size: 34px; font-weight: 750; color: var(--key)}
-.ts {display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: 100%}
-.ts.one {grid-template-columns: 1fr}
-.ts>div {background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 10px; display: grid; justify-items: center; font-size: 14px}
-.ts .self {border-color: var(--key)}
-.ts svg {width: 42px; height: 42px}
-.ts b {font-size: 30px; line-height: 1.3; color: var(--ink)}
-.ts small {color: var(--dim); font-size: 14px}
+.talk {width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 9px 14px; text-align: center; font-size: 19px; font-weight: 650}
+.talk small {display: block; font-size: 13px; font-weight: 500; color: var(--dim)}
+.fw .t {font-size: 19px; line-height: 1.35; min-width: 0; overflow-wrap: anywhere}
+.fw button small {color: var(--dim); font-weight: 600}
+.fw button[aria-pressed=true] small {color: inherit}
+.lastw {font-size: 15px; color: var(--bomb)}
+.undo {background: transparent; color: var(--ink); text-decoration: underline; font-size: 15px; padding: 0 8px; min-height: 44px}
+
+/* Drinking mode, surprise cards, shields */
+.mode {grid-template-columns: 1fr 1fr}
+.tick {width: 100%; display: grid; grid-template-columns: 46px 1fr; gap: 4px 12px; align-items: center; text-align: left; background: #3a2405; border: 1.5px solid #ffb52e; border-radius: 20px; padding: 12px 14px}
+.tick>svg {width: 46px; height: 46px}
+.tick b {display: block; font-size: 21px; line-height: 1.35; color: #ffcf74}
+.tick p {font-size: 14px; color: #e5d2b2}
+.tick .tb {grid-column: 1/-1; display: flex; gap: 8px; margin-top: 6px}
+.tick .tb button {flex: 1; min-height: 46px; border-radius: 14px; background: #ffb52e; color: #221400; font-weight: 700; font-size: 16px}
+.tick .tb button+button {background: #57390d; color: #ffe3b0}
+.tick.safe {background: #0d2740; border-color: #4aa8ff}
+.tick.safe b {color: #bfe1ff}
+.others {font-size: 15px; color: var(--dim); overflow-wrap: anywhere}
+.lk {display: flex; align-items: center; justify-content: center; gap: 8px; color: #bfe1ff; font-weight: 600}
+.lk svg,.sh svg {width: 24px; height: 24px; flex-shrink: 0}
+.sh {display: flex; align-items: center; justify-content: center; gap: 8px}
+.do {font-size: 1.25em; color: var(--key)}
 
 /* One card */
 .hands {display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: 100%}
@@ -279,7 +284,6 @@ p.big {font-size: 34px; font-weight: 750; color: var(--key)}
 .player summary b {min-width: 21px; text-align: end}
 .player.self .gain {background: #354b1d}
 button.chip {min-height: 44px}
-.hints .chip {padding-inline: 12px}
 .pack {color: var(--key)}
 #connection {position: fixed; top: 6px; max-width: 95vw; left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 9; padding: 7px 16px; border-radius: 20px; background: #432b0b; color: #ffdd91; font-size: 14px}
 .player b {font-size: 18px}
@@ -315,3 +319,10 @@ dialog h2+p {margin-top: 7px}
   .fall {display: none}
   *,*::before,*::after {animation: none!important; transition: none!important}
 }
+
+/* ให้รายชื่ออยู่ที่เดิม ใบสั่งไปโผล่ที่แถบล่าง */
+.mid:has(.fw) {justify-content: flex-start}
+.mid:has(.fw)>.lastw {min-height: 44px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 5px; margin: -6px 0}
+.end .tick {padding: 9px 12px}
+.end .tick>svg {width: 38px; height: 38px}
+.end .others {text-align: center}
