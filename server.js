@@ -4,14 +4,16 @@
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const E = require('./engine.js');
 const PORT = +process.env.PORT || 3000;
-const FILES = { '/': 'index.html', '/index.html': 'index.html', '/engine.js': 'engine.js', '/qrcode.js': 'qrcode.js', '/sw.js': 'sw.js', '/manifest.webmanifest': 'manifest.webmanifest', '/icon-192.png': 'icon-192.png', '/icon-512.png': 'icon-512.png', '/icon-maskable-512.png': 'icon-maskable-512.png', '/apple-touch-icon.png': 'apple-touch-icon.png', '/favicon.ico': 'icon-192.png' };
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png' };
+const FILES = { '/thai.woff2':'thai.woff2', '/theme.css':'theme.css', '/': 'index.html', '/index.html': 'index.html', '/engine.js': 'engine.js', '/qrcode.js': 'qrcode.js', '/sw.js': 'sw.js', '/manifest.webmanifest': 'manifest.webmanifest', '/icon-192.png': 'icon-192.png', '/icon-512.png': 'icon-512.png', '/icon-maskable-512.png': 'icon-maskable-512.png', '/apple-touch-icon.png': 'apple-touch-icon.png', '/favicon.ico': 'icon-192.png' };
+const TYPE = { '.woff2':'font/woff2', '.css':'text/css; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png' };
 const rooms = new Map();          // รหัสห้อง -> ห้อง
 const waiting = new Map();        // รหัสห้อง -> คนที่รออัปเดตอยู่
 const seen = new Map();           // โทเคน -> เวลาที่เห็นล่าสุด
 
 const lan = () => {
-  const all = Object.entries(os.networkInterfaces()).flatMap(([n, a]) => a.filter(x => x.family === 'IPv4' && !x.internal).map(x => [n, x.address]));
+  let interfaces;
+  try { interfaces = os.networkInterfaces(); } catch { return 'localhost'; }
+  const all = Object.entries(interfaces).flatMap(([n, a]) => a.filter(x => x.family === 'IPv4' && !x.internal).map(x => [n, x.address]));
   all.sort((a, b) => score(b) - score(a)); return all[0] ? all[0][1] : 'localhost';
 };
 const score = ([n, ip]) => (/^(192\.168|10\.)/.test(ip) ? 2 : 0) + (/docker|veth|vEthernet|br-|vmnet|virtual|wsl|tailscale/i.test(n) ? -5 : 1);
@@ -29,8 +31,9 @@ function flush(r) {
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
-    if (req.method === 'GET' && FILES[u.pathname]) {
+    if ((req.method === 'GET'||req.method === 'HEAD') && Object.hasOwn(FILES,u.pathname)) {
       const f = path.join(__dirname, FILES[u.pathname]);
+      if(!fs.existsSync(f))return json(res,404,{error:'ไม่พบไฟล์'});
       res.writeHead(200, { 'content-type': TYPE[path.extname(f)], 'cache-control': 'no-cache', 'x-nianpa': '1', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' });
       return fs.createReadStream(f).pipe(res);
     }
@@ -50,7 +53,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST') {
       const b = await body(req);
       if (u.pathname === '/api/create') {
-        if (!E.GAMES[b.game]) return json(res, 400, { error: 'ไม่มีเกมนี้' });
+        if (typeof b.game !== 'string' || !Object.hasOwn(E.GAMES,b.game)) return json(res, 400, { error: 'ไม่มีเกมนี้' });
         if (rooms.size >= 2000) return json(res, 503, { error: 'ห้องเต็มระบบ ลองใหม่อีกครั้ง' });
         let code; do code = String(1000 + Math.floor(Math.random() * 9000)); while (rooms.has(code));
         const r = E.newRoom(code, b.game), p = E.join(r, b.name); rooms.set(code, r); seen.set(p.tok, Date.now());

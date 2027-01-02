@@ -4,6 +4,6 @@
   "private": true,
   "description": "เนียนปะ? เกมปาร์ตี้จับโป๊ะ สแกนแล้วเล่นคนละเครื่อง",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
+  "scripts": { "start": "node server.js", "dev": "node server.js", "test": "node --test test.js" },
   "engines": { "node": ">=18" }
 }

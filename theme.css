@@ -1,0 +1,216 @@
+@font-face {
+  font-family: Nian;
+  src: url('thai.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --ink: #f6f6f6;
+  --dim: #aeafb4;
+  --key: #d2fa82;
+  --card: #141415;
+  --line: #2b2b2e;
+  --wolf: #c6aeff;
+  --spy: #8de5c8;
+  --word: #f6aecd;
+  --duck: #ffda7d;
+  --king: #ffab8a;
+  --f: Nian, system-ui, sans-serif;
+}
+* {box-sizing: border-box; min-width: 0}
+html,body {height: 100%; background: #000}
+body {margin: 0; color: var(--ink); font: 16px/1.55 var(--f); overflow-x: clip; -webkit-tap-highlight-color: transparent}
+symbol {stroke: #1b1830; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round}
+h1,h2,button,p {margin: 0; text-wrap: pretty; overflow-wrap: anywhere}
+h1,h2,button {font: 700 17px/1.4 var(--f); text-wrap: balance}
+h1 {font-size: clamp(24px,7vw,32px)}
+h2 {font-size: 21px}
+h1:focus {outline: 0}
+button,summary {cursor: pointer; touch-action: manipulation}
+button {min-height: 48px; border: 0; padding: 9px 16px; border-radius: 16px; background: var(--card); color: var(--ink); transition: transform .13s,background .13s}
+button:active {transform: scale(.975)}
+:focus-visible {outline: 3px solid var(--key); outline-offset: 3px}
+[hidden] {display: none!important}
+.dim,.intro {color: var(--dim)}
+.dim b,.dim strong,.won {color: var(--key)}
+.s {min-height: 100%; display: flex; flex-direction: column; gap: 14px; max-width: 546px; margin: 0 auto; padding: max(10px,env(safe-area-inset-top)) clamp(15px,4.8vw,24px) 0}
+.mid {flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 13px}
+.mid>* {max-width: 100%}
+.row,.duo {display: flex; flex-wrap: wrap; gap: 8px; justify-content: center}
+.pic {width: 142px; height: 142px}
+.pic.sm {width: 88px; height: 88px}
+.av {width: 32px; height: 32px; flex: none; overflow: visible}
+.av.big {width: 138px; height: 138px}
+.av.mid2 {width: clamp(52px,16vw,76px); height: clamp(52px,16vw,76px)}
+.go {background: var(--key); color: #131608; font-size: 19px; min-height: 58px; width: 100%; border-radius: 18px}
+.mine,.scores,.share {background: var(--card); border: 1px solid var(--line); font-weight: 600}
+.mine {width: 100%; font-size: 16px}
+.alt {background: transparent; min-height: 44px; color: var(--dim); font-size: 15px; font-weight: 550}
+.no {font-size: 16px; text-align: center; color: var(--dim); padding: 11px}
+input {margin-top: 12px; width: 100%; height: 68px; border: 1px solid #3a3a3e; border-radius: 18px; background: var(--card); color: var(--ink); font: 600 24px var(--f); text-align: center; padding: 0 12px}
+input.code {letter-spacing: .34em; text-indent: .34em; font-size: 34px}
+input::placeholder {color: #98989e; font-weight: 450}
+
+/* Choose a game */
+.home {padding-block: 26px 14px; min-height: 100svh}
+.home .mid {gap: 0}
+.logo {position: relative; display: inline-block; font-size: clamp(46px,13vw,66px); font-weight: 900; letter-spacing: -.045em; line-height: 1.4; transform: rotate(-3deg); padding: 16px 10px 0}
+.logo .q {color: var(--key)}
+.logo .eyes {position: absolute; left: 52%; top: -3px; width: 1em; height: .65em}
+.tagline {margin: 6px 0 22px; color: var(--dim)}
+.games {display: grid; grid-template-columns: repeat(2,1fr); gap: 13px; width: 100%}
+.games button {padding: 0 0 14px; display: flex; flex-direction: column; align-items: stretch; overflow: hidden; border-radius: 23px; border: 1px solid var(--line)}
+.games .scene {display: block; position: relative; height: clamp(88px,27vw,142px); overflow: hidden; margin-bottom: 11px}
+.scene svg {position: absolute; inset: 0; height: 100%; width: 100%}
+.scene svg+svg {top: 10%; height: 90%; transition: transform .24s}
+.label {font-size: clamp(19px,5.3vw,23px)}
+.games small {font-size: clamp(11px,3.18vw,14px); line-height: 1.65; font-weight: 450; color: var(--dim); white-space: nowrap}
+.join {margin: 21px auto 7px; display: flex; align-items: center; justify-content: center; gap: 10px}
+@media (hover:hover) {
+  .games button:hover {border-color: var(--c)}
+  .games button:hover .scene svg+svg {transform: scale(1.08) translateY(-3%)}
+  .alt:hover,.scores:hover,.share:hover,.mine:hover {color: var(--key)}
+}
+@media (min-width: 920px) {
+  .s.home {max-width: 1010px}
+  .home .games {grid-template-columns: repeat(4,1fr); gap: 18px}
+  .games .scene {height: 154px}
+  .tagline {margin: 10px 0 34px; font-size: 18px}
+  .join {max-width: 370px; margin-top: 34px}
+}
+@media (max-height: 720px) and (max-width: 540px) {
+  .home {padding-top: 16px}
+  .logo {font-size: 43px}
+  .tagline {margin: 0 0 13px}
+  .games {gap: 10px}
+  .games button {padding-bottom: 9px}
+  .games .scene {height: 13.7svh; margin-bottom: 7px}
+  .join {margin-top: 15px}
+}
+
+/* Current turn and actions */
+.top {display: flex; align-items: center; min-height: 46px; gap: 10px}
+.top ol {display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; flex: 1}
+.top li {position: relative; flex: 1; font-size: clamp(11px,3.2vw,14px); line-height: 1.4; padding-top: 10px; text-align: center; color: var(--dim); white-space: nowrap}
+.top li:before {content: ''; position: absolute; inset: 0 0 auto; height: 4px; border-radius: 9px; background: var(--line)}
+.top li[aria-current] {font-weight: 650; color: var(--key)}
+.top li[aria-current]:before {background: currentColor}
+.top .m {font-size: 26px; padding: 0; min-height: 44px; width: 44px; border-radius: 50%}
+.clock {font: 650 clamp(19px,5.4vw,25px)/1 var(--f); font-variant-numeric: tabular-nums}
+.clock.low {color: #ff8389}
+.act .mid h1:before {content: 'ตาคุณ'; display: block; font-size: 14px; font-weight: 600; width: fit-content; margin: 0 auto 9px; color: var(--key)}
+.end {display: grid; position: sticky; bottom: 0; gap: 8px; z-index: 3; background: linear-gradient(transparent,#000 16px); padding: 19px 0 max(14px,env(safe-area-inset-bottom))}
+.end .go {order: -1}
+.end .mine+.no {order: 1}
+.end .nxt {order: -1; color: #121604; background: var(--key)}
+.end .alt {padding: 6px 10px}
+.end:empty {min-height: 55px}
+.card {width: 100%; max-width: 362px; min-height: 297px; border-radius: 28px; background: var(--card); border: 1.5px solid var(--c); display: grid; place-items: center; align-content: center; gap: 12px; padding: 24px; font-size: 20px; color: var(--c)}
+.card.open,.sec {color: var(--ink); font-size: 17px; line-height: 1.55; font-weight: 500; text-align: center}
+.card b,.sec b {display: block; font: 750 clamp(26px,8.5vw,38px)/1.4 var(--f); color: var(--key); overflow-wrap: anywhere}
+.sec {display: grid; gap: 10px}
+.card .l,.sec .l {font-size: 15px; color: var(--dim); overflow-wrap: anywhere}
+.mis,.idea {background: #262419; color: #ffde8d; border-radius: 14px; padding: 10px 14px; font-size: 16px; font-weight: 600}
+.pick {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; gap: 9px; margin-top: 6px}
+.pick button {display: flex; align-items: center; gap: 8px; padding: 8px 10px; min-height: 56px; border: 1px solid var(--line); text-align: left; font-size: 16px; font-weight: 600}
+.pick button[aria-pressed=true] {background: #1f2b13; border-color: var(--key); color: var(--key)}
+.pick button:not(:has(.av)) {justify-content: center; text-align: center}
+.pick small {display: block; font-size: 13px; font-weight: 500; color: var(--key)}
+.chip {display: inline-flex; align-items: center; gap: 5px; background: var(--card); border-radius: 22px; padding: 5px 13px 5px 6px; font-size: 15px; font-weight: 550; overflow-wrap: anywhere}
+.act .chip {padding: 9px 16px}
+.chip.off {opacity: .5}
+.royal {position: relative; padding-top: 56px}
+.royal .cr {position: absolute; left: 50%; top: 0; width: 104px; height: 64px; margin-left: -52px; z-index: 1; overflow: visible; animation: pop .5s ease-out}
+.royal .av {display: block}
+.demo {background: var(--key); color: #121604; text-align: center; font-size: 14px; font-weight: 600; padding: 5px}
+
+/* Room */
+.scores,.share {border-radius: 22px; min-height: 44px; font-size: 14px}
+.scores:before {content: ''; display: inline-block; width: 3px; height: 12px; border-radius: 1px; margin: 0 13px 0 4px; background: var(--key); box-shadow: -5px 5px var(--key),5px 2px var(--key); clip-path: inset(0 -6px 0)}
+.seg {width: 100%; display: grid; grid-template-columns: repeat(4,1fr); gap: 3px; background: var(--card); padding: 4px; border-radius: 16px}
+.seg button {background: transparent; color: var(--dim); padding: 4px 0; font-size: clamp(13px,3.8vw,16px); min-height: 44px; border-radius: 12px; font-weight: 600}
+.seg [aria-pressed=true] {background: var(--key); color: #121609; font-weight: 700}
+.invite {display: flex; align-items: center; justify-content: center; width: 100%; gap: clamp(12px,5vw,28px); padding: 9px 0}
+.invite p {font-weight: 600}
+.invite p.dim {font-size: 14px; font-weight: 400}
+.qr {background: #fff; border-radius: 19px; padding: 5%; width: min(51%,222px); aspect-ratio: 1}
+.qr svg {display: block; width: 100%; height: 100%}
+.bigcode {display: block; font: 750 clamp(33px,9.2vw,44px)/1.35 var(--f); letter-spacing: .07em; padding-left: .07em}
+.share {margin-top: 4px; padding: 6px 14px}
+.settings {display: grid; gap: 8px; width: 100%}
+.setting {display: grid; grid-template-columns: 67px 1fr; text-align: left; align-items: center}
+.setting b {font-size: 15px}
+.setting small {font-weight: 450; display: block; color: var(--dim)}
+.levels {grid-template-columns: repeat(3,1fr)}
+.times {grid-template-columns: repeat(6,1fr)}
+.times button {font-size: 16px; font-variant-numeric: tabular-nums}
+.roster {width: 100%; margin-top: 6px}
+.roster .row {justify-content: flex-start}
+.roster p {margin-bottom: 9px; text-align: left; font-weight: 600}
+.roster b {color: var(--key)}
+
+/* Standings */
+.replay {display: flex; gap: 9px}
+.replay button {flex: 1; font-size: 17px}
+.ans,.stats {padding: 15px; background: var(--card); border-radius: 20px; width: 100%; text-align: center; overflow-wrap: anywhere}
+.ans b {display: block; font-size: 20px}
+.ans summary,.rules summary {line-height: 44px; font-size: 15px; color: var(--dim)}
+.ans details {font-size: 15px; margin-bottom: -8px}
+.board {width: 100%; text-align: left; font-variant-numeric: tabular-nums}
+.boardhead {display: flex; align-items: baseline; justify-content: space-between; gap: 4px; margin: 5px 0 12px}
+.boardhead span,.guide,.player p,.player small,.stats,.rules p {font-size: 14px; color: var(--dim)}
+.stats,.split {display: grid; grid-template-columns: repeat(3,1fr)}
+.stats div+div,.split span+span {border-left: 1px solid var(--line)}
+.stats b {font-size: 24px; line-height: 1.35; margin-top: 3px; font-weight: 750; display: block; color: var(--ink)}
+.stats small {font-weight: 550; color: var(--dim); font-size: 15px}
+.stats div:last-child b,.gain,.rank.first {color: var(--key)}
+.guide {margin: 15px 0 6px; font-size: 13px}
+.player {border-bottom: 1px solid var(--line)}
+.player summary {list-style: none; display: flex; align-items: center; gap: 8px; min-height: 53px; padding: 7px; font-weight: 600}
+.player summary::-webkit-details-marker {display: none}
+.player summary:after {content: ''; width: 6px; height: 6px; border: solid var(--dim); border-width: 0 1.5px 1.5px 0; margin: 0 6px 4px 3px; transform: rotate(45deg)}
+.player[open] summary:after {transform: rotate(225deg); margin-block: 3px 0}
+.player.self {background: #192111; border-radius: 14px}
+.rank {width: 24px; color: var(--dim); text-align: center; flex-shrink: 0}
+.nick {flex: 1; overflow-wrap: anywhere}
+.gain {font-size: 13px; background: #223313; font-weight: 600; border-radius: 20px; padding: 2px 9px; margin-right: 5px}
+.player summary b {min-width: 21px; text-align: end}
+.player.self .gain {background: #354b1d}
+button.chip {min-height: 44px}
+.hints .chip {padding-inline: 12px}
+.pack {color: var(--key)}
+#connection {position: fixed; top: 6px; max-width: 95vw; left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 9; padding: 7px 16px; border-radius: 20px; background: #432b0b; color: #ffdd91; font-size: 14px}
+.player b {font-size: 18px}
+.player p {text-align: center; padding: 0 8px 12px}
+.badge {width: 18px; height: 15px; margin-left: 5px}
+.split {grid-template-columns: repeat(4,1fr); text-align: center; padding: 9px 0; font-size: 13px}
+.split b {display: block}
+.rules {margin-top: 10px}
+.rules summary {font-size: 16px; font-weight: 600; color: var(--ink)}
+.rules p {margin-bottom: 10px}
+.rules b {color: var(--key)}
+
+/* Dialogs */
+dialog {border: 1px solid var(--line); border-radius: 24px; background: #0d0d0f; color: var(--ink); padding: clamp(14px,4.5vw,22px); width: min(94vw,470px); max-height: 87dvh; overflow: auto; overscroll-behavior: contain}
+dialog::backdrop {background: #000c}
+dialog .b {display: grid; gap: 9px; margin-top: 16px}
+dialog .b button:not(.go) {background: #222225}
+dialog .board+.b {position: sticky; bottom: -16px; margin-bottom: -12px; background: #0d0d0f; padding: 8px 0}
+dialog h2+p {margin-top: 7px}
+.link {overflow-wrap: anywhere; user-select: all}
+.how {display: grid; gap: 15px; margin-top: 20px}
+.how div {display: grid; grid-template-columns: 54px 1fr; gap: 14px; align-items: start; font-size: 15px}
+.how svg {width: 54px; height: 54px; padding-top: 4px; background: var(--c); border-radius: 15px}
+.how b {display: block; margin-bottom: 2px; font-size: 17px}
+.toast {position: fixed; top: 16px; left: 16px; right: 16px; margin: auto; max-width: 408px; padding: 12px 16px; background: #f7f7f7; color: #161616; border-radius: 16px; text-align: center; font-weight: 650; z-index: 10}
+.pop {animation: pop .24s ease-out}
+@keyframes pop {from{transform: scale(.94);opacity: .6}}
+.fall {position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5}
+.fall i {position: absolute; top: -16px; width: 7px; height: 12px; border-radius: 3px; animation: fall 2.4s linear both}
+@keyframes fall {to{transform: translate(30px,105vh) rotate(700deg)}}
+@media (prefers-reduced-motion:reduce) {
+  .fall {display: none}
+  *,*::before,*::after {animation: none!important; transition: none!important}
+}
