@@ -355,49 +355,16 @@ dialog h2+p {margin-top: 7px}
 .dry[aria-pressed=true] {color: #d2fa82}
 .dry[aria-pressed=true] i {background: #d2fa82}
 .dry[aria-pressed=true] i:after {transform: translateX(13px);background:#19210b}
-.warmup {color: var(--ink); background: #352d43; border-radius: 14px}
-.warmup svg {width: 29px; height: 26px; flex: none}
 .tick {box-shadow: none; border: 1px solid #81592a; background: #251a0d; gap: 5px 11px}
 .tick b,.tick p,.task {overflow-wrap: anywhere}
 .tick b {color: #ffd089}
-.tick .instead,.tick .task {grid-column: 1/-1; font-size: 15px; color:#f1dfc6}
-.tick.skit {background: #221d30; border-color: #5f4786}
-.tick.skit b {color: #d1b9ff}
-.tick .task {font-weight: 650; color: #fff; font-size: 17px; margin-top: 4px}
 .tick .tb button {background: #ffca79; font-size: 15px; padding: 7px 5px}
-.tick.skit .tb button:first-child {background: #d1b9ff; color:#241538}
 .tick .tb button+button {background: #ffffff12; color: var(--ink)}
-.partners {justify-content: center; border: 1px solid #443324; border-radius: 30px; padding: 20px 28px; background: #19130e}
-.partners span {font-size: 36px; color: var(--key)}
-.partners .av {width: clamp(74px,23vw,102px);height: clamp(74px,23vw,102px)}
-.polltitle {flex-direction: column; color: #d4c1ff; font-size: 16px; font-weight: 650; gap: 4px}
-.polltitle svg {width: 85px; height: 63px}
-.poll {display: grid; gap: 12px; width: 100%; margin-top: 8px}
-.poll .side0 {--accent: #ceb5ff; --surface:#221933}
-.poll .side1 {--accent: #d2fa82; --surface:#1b2510}
-.pickside,.team {text-align: left; border-radius: 20px; border: 1px solid #333; padding: 15px}
-.pickside {min-height: 84px; font-size: 19px; padding: 14px; background: var(--surface); gap: 15px}
-.pickside span,.teamhead span {display: grid; place-items: center; width: 44px; height: 44px; flex: none; background: var(--accent); color: #151313; border-radius: 15px; font-size: 22px; font-weight: 800}
-.pickside[aria-pressed=true] {border-color: var(--accent)}
-.pickside[disabled] {cursor: default}
-.pickside[disabled][aria-pressed=false] {filter: grayscale(1); opacity: .55}
-.poll .voted,.meter {height: 6px; width: 100%; border-radius: 12px; overflow: hidden; background: var(--line); margin: 9px 0 0}
 .voted span,.meter i {display: block; height: 100%; border-radius: 12px; background: var(--accent,var(--key))}
-.team {background: #151517; border-color: #28282b}
-.teamhead span {width: 32px; height: 32px; border-radius: 10px; font-size: 18px}
-.teamhead b {font-size: 17px; line-height: 1.45}
-.teamhead strong {color: var(--accent); margin-left: auto; white-space: nowrap; flex: none}
-.team p {font-size: 14px; color: #c1c1c7; margin: 9px 0 0}
-.team p b {color: var(--accent)}
-.meter {height: 9px; margin-top: 12px}
-.meter i {transform-origin: left; animation: revealvote .48s ease-out}
 @keyframes revealvote {from {transform: scaleX(0)}}
-.banter {font-size: 16px; font-weight: 550; padding: 8px 13px; color: #e9e0fb}
 @media (max-width:355px) {
  .baractions button {font-size: 13px; padding-inline: 4px; gap: 5px}
  .baractions small {font-size: 12px}
- .warmup svg {width: 24px}
- .tick .task {font-size: 15px}
 }
 
 /* Solo practice */
@@ -417,8 +384,6 @@ dialog h2+p {margin-top: 7px}
 .botsetup small {display:block;color:var(--dim);margin-top:7px}
 .previewTask {width:100%;justify-content:space-between;margin-top:10px}
 .previewTask span {font-weight:500}
-.sample p {font-size:15px;color:#c8c5cc}
-.sample .seg {margin:15px 0;grid-template-columns:1fr 1fr}
 .baractions {flex-wrap:wrap}
 @media(max-width:375px){.homehint .tagline{display:none}.trainbar {gap:2px;font-size:12px}.trainbar button{font-size:12px;padding:5px}}
 
@@ -492,3 +457,89 @@ dialog .b .seg button[aria-pressed=true]{background:var(--key)}
 .bigReveal.seen *,.bigReveal.seen+.tinyScore{animation:none}
 .botsetup [role=group]{flex-wrap:wrap}
 @media(max-width:375px){.entry .join,.entry .botlink{padding-inline:8px;font-size:14px}.entry svg{display:none}}
+
+/* ---------- โหมด ใบสรุปวงเหล้า คำสั่งพระราชา ---------- */
+.modebox {width: 100%; text-align: center}
+.modebox p {font-size: 15px; color: var(--dim); margin-top: 7px}
+.mode.three {grid-template-columns: repeat(3,1fr)}
+.mode [data-v=kid][aria-pressed=true] {background: #ffca79}
+.mode [data-v=devil][aria-pressed=true] {background: #ff6b5e; color: #1c0402}
+.devil {--key: #ff8f7f; --apricot: #ff8f7f}
+.bill {display: block; padding: 13px 14px; text-align: center}
+.bill h3 {display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 18px; color: #ffd089}
+.bill h3 svg {width: 26px; height: 26px; flex: none}
+.bill ul {list-style: none; padding: 0; margin: 9px 0 0; display: grid; gap: 6px}
+.bill li {display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 9px; text-align: left; background: #ffffff0d; border-radius: 13px; padding: 6px 10px}
+.bill li .av {width: 34px; height: 34px}
+.bill li b {font-size: 16px; color: var(--ink)}
+.bill li small {display: block; font-size: 13px; color: #d8c5a6; overflow-wrap: anywhere}
+.bill li em {font-style: normal; font-size: 14px; font-weight: 650; color: #ffca79}
+.bill li.done em,.bill li.skip em {color: #b6e08a}
+.bill li.card em {color: #9fd0ff}
+.bill li.rest {opacity: .6}
+.bill li.self {outline: 1.5px solid #ffca79}
+.bill .me {margin-top: 8px}
+.bill .me b {font-size: 25px}
+.bill .more {margin-top: 6px}
+.bill .more summary {line-height: 40px; font-size: 14px; color: #d8c5a6}
+.bill .sum {margin-top: 9px}
+.bill .alt {min-height: 40px; font-size: 14px; padding: 0 12px}
+.bill.none h3 {color: #cfc3ae; font-size: 16px}
+.end .bill .me {margin-top: 0}
+.end .bill .me b {font-size: 20px}
+.tick .tb .cardbtn {display: flex; align-items: center; justify-content: center; gap: 6px; background: #17395a; color: #cfe7ff}
+.cardbtn svg {width: 22px; height: 22px}
+.lot {display: grid; justify-items: center; gap: 4px; min-height: 130px; align-content: center}
+.rulebar {display: flex; align-items: center; gap: 8px; width: 100%; background: #2a1712; color: #ffd0bd; border-radius: 14px; padding: 8px 13px; font-size: 14px; line-height: 1.45; text-align: left}
+.rulebar svg {width: 24px; height: 20px; flex: none}
+.rulebar.me {outline: 1.5px solid var(--king)}
+.mid:has(.fw)>.rulebar {order: 2}
+.orders {display: grid; gap: 9px; width: 100%}
+.orders button {text-align: left; border: 1px solid var(--line); padding: 12px 15px; font-size: 17px; font-weight: 600; line-height: 1.45; border-radius: 18px; min-height: 56px}
+.orders button[aria-pressed=true] {background: #33190f; border-color: var(--king)}
+.orders em {display: block; font-style: normal; font-size: 13px; color: var(--king)}
+.orders u,.decree u {text-decoration: none; color: var(--king)}
+.royal.small {padding-top: 42px}
+.royal.small .cr {width: 74px; height: 46px; margin-left: -37px}
+.decree {background: #33190f; border: 1.5px solid var(--king); border-radius: 22px; padding: 18px 20px; font-size: clamp(21px,6vw,28px); font-weight: 700; line-height: 1.45; width: 100%; overflow-wrap: anywhere}
+.decree.me {background: #5a2413}
+.crownbtn {display: flex; align-items: center; justify-content: center; gap: 8px}
+.crownbtn svg {width: 27px; height: 20px}
+.crownbtn {min-height: 58px; font-size: 17px; background: #33190f; color: #ffc9b1; border: 1px solid #7c4630}
+
+/* ---------- ความลุ้นของแต่ละเกม ---------- */
+.danger {color: #ff9d8d; font-weight: 750; font-size: 18px; animation: throb .5s infinite alternate}
+.calm {color: var(--dim); font-size: 15px}
+@keyframes throb {from {opacity: .55} to {opacity: 1}}
+.shake.mad {animation-duration: .07s}
+.says {display: grid; grid-template-columns: 1fr; gap: 8px}
+.says button {min-height: 54px; font-size: 17px; font-weight: 650; border: 1px solid #4a5b2c; background: #1f2b13; color: #e9f9cf; padding: 8px 14px}
+.hearts {color: #ff6b7a; letter-spacing: 1px; white-space: nowrap; font-style: normal}
+.hearts i {color: #4a3a3d; font-style: normal}
+.hearts.big {font-size: 23px; vertical-align: -2px}
+.fw small .hearts {font-size: 13px}
+.lives .chip.off {text-decoration: line-through}
+.odds {font-size: 14px; color: var(--dim)}
+.die.hide {display: inline-grid; place-items: center; background: #2b2b2e; color: #777; border-radius: 7px; font-weight: 700}
+.groups {display: grid; gap: 9px; width: 100%}
+.grp {background: var(--card); border-radius: 18px; padding: 10px 12px; text-align: left; border-left: 5px solid #666}
+.grp.win {border-color: #b6e84a}
+.grp.lost {border-color: #ff6b5e}
+.grp p {display: flex; justify-content: space-between; margin-bottom: 7px}
+.grp em {font-style: normal; color: var(--dim); font-weight: 650}
+.grp .row {justify-content: flex-start; gap: 6px}
+.grp .chip {background: #ffffff10}
+.grp .chip small {color: var(--dim)}
+.guide3 .losewhen {margin-bottom: 9px; background: #2b1412; font-weight: 600; font-size: 16px}
+.guide3 .losewhen b {color: #ff9d8d}
+.guide3 .losewhen small {font-size: 14px; color: #d9b9b3; font-weight: 550}
+@media (prefers-reduced-motion:reduce) {.danger,.shake.mad {animation: none}}
+
+.devil .liar {background: #3a1210; color: #ffb3a8; border: 1.5px solid #ff6b5e}
+dialog .guide3+.b {position: sticky; bottom: -16px; margin-bottom: -12px; background: #0d0d0f; padding: 8px 0}
+.groups>.grp {animation: jumpin .35s both}
+.groups>.grp:nth-child(2) {animation-delay: .35s}
+.groups>.grp:nth-child(3) {animation-delay: .7s}
+.bill h3 {margin: 0; line-height: 1.4}
+.says.short {grid-template-columns: repeat(3,1fr)}
+.says.short button {padding: 8px 4px; min-height: 72px; font-size: 18px}
