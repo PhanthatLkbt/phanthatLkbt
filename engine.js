@@ -96,9 +96,9 @@
     { t: 'ทุกคนห้ามยิ้ม 30 วินาที ใครยิ้มก่อน {โดน}' },
   ];
   const fits = (o, mode, others) => (mode === 'fun' ? !o.bar : !o.fun) && (o.pick || 0) <= others;
-  // โหมด: ปีศาจร้ายคิดโทษทุกครั้งที่พลาด เด็กน้อยคิดครั้งเดียวตอนจบเกม
+  // เด็กน้อย: จบเกมสุ่มคนแพ้ 1 คน / ขี้เมา: จบเกมคนแพ้ทุกคน / ปีศาจร้าย: ทุกครั้งที่พลาด
   const GOALS = [5, 8, 12, 0]; // คืนนี้เล่นกี่เกม 0 = เล่นเรื่อย ๆ
-  const MODES = { fun: 'ไม่ดื่ม', kid: 'เด็กน้อย', devil: 'ปีศาจร้าย' };
+  const MODES = { fun: 'ไม่ดื่ม', kid: 'เด็กน้อย', tipsy: 'ขี้เมา', devil: 'ปีศาจร้าย' };
   const REST = 60000; // เพิ่งโดนไปไม่ถึง 1 นาที รอบนี้พัก
   const SIPCAP = 3; // ไม่เกินกี่ช็อตต่อคนต่อเกม
   const HANDS = 5, CHIPS = 10; // ไพ่ใบเดียว: กี่ตา และชิปเริ่มต้น
@@ -377,6 +377,7 @@
     phase(r,'result');
     const L=g.lose.filter(i=>P(r,i)&&!P(r,i).gone);
     if(r.mode==='kid'&&L.length){const x=lot(r,g.lot=L);if(x)charge(r,[[x,L.length>1?'ถูกสุ่มจากคนแพ้ '+L.length+' คน':'แพ้เกมนี้']]);}
+    if(r.mode==='tipsy')charge(r,L.map(id=>[id,side==='none'?'ไม่มีใครทายคำได้':SMALL.includes(r.game)?'แพ้เกมนี้':'ฝั่งแพ้']));
     if(r.mode==='devil'&&(!SMALL.includes(r.game)||r.game==='poker')){
       const list=[...(g.due||[]),...L.map(id=>[id,side==='none'?'ไม่มีใครทายคำได้':SMALL.includes(r.game)?'ชิปน้อยสุด':'ฝั่งแพ้'])];
       if(['duck','spy','word'].includes(r.game))for(const [v,t] of Object.entries(g.votes))if(!hidden(g.role[v])&&!hidden(g.role[t]))list.push([v,'โหวตผิดตัว']);

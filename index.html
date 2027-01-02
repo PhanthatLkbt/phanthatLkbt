@@ -342,7 +342,7 @@ const url=()=>base+'#'+V.code;
 function qr(){const q=qrcode(0,'M');q.addData(url());q.make();return `<div class="qr" role="img" aria-label="QR เข้าห้อง ${V.code}">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div>`}
 const gameOptions=v=>`<div class="seg" role="group" aria-label="เลือกเกม" data-many>${Object.keys(G).map(k=>`<button data-a="game" data-v="${k}" aria-pressed="${k===v.game}">${G[k].n}</button>`).join('')}</div>`;
 function lobby(){const v=V,n=v.P.filter(p=>p.on).length,need=v.min-n,h=v.me.host;const ppl=`<div class="row">${v.P.map(p=>h&&!training&&p.id!=v.me.id?`<button class="chip ${p.on?'':'off'}" data-a="kick" data-v="${p.id}" aria-label="${esc(p.n)} แตะเพื่อเอาออก">${av(p)}${esc(p.n)}</button>`:`<span class="chip ${p.on?'':'off'}">${av(p)}${esc(p.n)}${p.id==v.me.id?' (คุณ)':''}</span>`).join('')}</div>`;
- const mode=`<div class="modebox"><div class="seg mode three" role="group" aria-label="เลือกโหมด">${Object.entries(E.MODES).map(([k,l])=>`<button data-a="mode" data-v="${k}" aria-pressed="${k===v.mode}">${l}</button>`).join('')}</div><p>${MODE[v.mode]}</p></div>`;
+ const mode=`<div class="modebox"><div class="seg mode four" role="group" aria-label="เลือกโหมด">${Object.entries(E.MODES).map(([k,l])=>`<button data-a="mode" data-v="${k}" aria-pressed="${k===v.mode}">${l}</button>`).join('')}</div><p>${MODE[v.mode]}</p></div>`;
  const plan=v.night?`<div class="stakes"><span class="x2"><b>ครบ ${v.goal} เกมแล้ว!</b> ดูผลจบคืน หรือเพิ่มจำนวนเกม</span></div>`:stakes(1);
  const goals=`<div class="modebox goalbox"><p><b>คืนนี้เล่นกี่เกม</b>${v.completed?` · จบไป ${v.completed} เกม`:''}</p><div class="seg" role="group" aria-label="คืนนี้เล่นกี่เกม">${v.goals.map(k=>`<button data-a="goal" data-v="${k}" aria-pressed="${k===v.goal}" ${k&&k<=v.completed?'disabled':''}>${k||'เรื่อย ๆ'}</button>`).join('')}</div></div>`;
  const settings=!['word','taboo'].includes(v.game)?'':`<div class="settings">
@@ -361,10 +361,12 @@ function lobby(){const v=V,n=v.P.filter(p=>p.on).length,need=v.min-n,h=v.me.host
   f:v.night?btn('finale','ดูผลจบคืน'):need>0?`<p class="no" role="status">รอเพื่อนอีก ${need} คน</p>`:over?`<p class="no" role="status">${G[v.game].n}เล่นได้สูงสุด ${v.max} คน ลองเลือกเกมอื่น</p>`:btn('brief',`เริ่ม${v.final?'เกมสุดท้าย':v.completed?nth():'เกม'} · ${n} คน`)});
  return page({pic:ic(v.game,'pic sm'),h:G[v.game].n,p:`ห้อง ${esc(v.code)} · ${DESC[v.game][0]}<br><b>${v.night?'ครบทุกเกมแล้ว':nth()}</b>`,b:`${plan}${v.mode!=='fun'?BAR(v.game):''}${guide(v.game)}${roster}`,f:`<p class="no">รอ ${esc(v.host)} กดเริ่มเกม</p>`})
 }
-const MODE={fun:'เล่นเอาแต้มอย่างเดียว ไม่มีใครต้องดื่ม',kid:'สบาย ๆ จบเกมสุ่มคนแพ้ 1 คน ดื่ม 1 ช็อต',devil:'พลาดเมื่อไหร่ ดื่มเมื่อนั้น ครั้งละ 1 ช็อต'};
+const MODE={fun:'เล่นเอาแต้มอย่างเดียว ไม่มีใครต้องดื่ม',kid:'สบาย ๆ จบเกมสุ่มคนแพ้ 1 คน ดื่ม 1 ช็อต',tipsy:'ระหว่างเกมไม่มีใครดื่ม จบเกมคนแพ้ดื่มทุกคน คนละ 1 ช็อต',devil:'พลาดเมื่อไหร่ ดื่มเมื่อนั้น ครั้งละ 1 ช็อต'};
 const SIP={bomb:'ระเบิดบึ้มคามือ',taboo:'หลุดพูดคำต้องห้ามทุกครั้ง',dice:'เสียเต๋าทุกครั้ง',poker:'สู้แล้วแพ้ หมอบ 2 ตาติด และคนชิปน้อยสุดตอนจบ',duck:'ฝั่งแพ้ทุกคน และคนโหวตผิดตัว',spy:'ฝั่งแพ้ทุกคน และคนโหวตผิดตัว',word:'ฝั่งแพ้ทุกคน คนโหวตผิดตัว และทั้งวงถ้าทายคำไม่ได้',wolf:'คนที่โหวตชาวบ้านออก และฝั่งแพ้ทุกคน'};
 const dryToggle=v=>`<button class="dry" aria-pressed="${v.me.dry}" data-a="dry">แก้วฉันไม่มีแอลกอฮอล์<i></i></button>`;
-function BAR(g){const v=V;return `<section class="barinfo"><div class="barline">${ic('glass','')}<div><b>${v.mode==='kid'?'จบเกม สุ่มคนแพ้ 1 คน':SIP[g]}</b><p>${training?'โหมดซ้อม ไม่ต้องดื่มจริง':v.mode==='kid'?'ดื่ม 1 ช็อต ใครดื่มน้อยโดนก่อน':'ครั้งละ 1 ช็อต ไม่เกิน 3 ต่อเกม เพิ่งดื่มไปได้พัก 1 นาที'}</p></div></div><div class="baractions">${dryToggle(v)}<small>ข้ามได้เสมอ</small></div></section>`}
+/* ขี้เมา: ใครนับเป็นคนแพ้ */
+const DRINK={bomb:'ทุกคนที่โดนบึ้ม คนละ 1 ช็อต',taboo:'คนที่หัวใจหมดหรือเหลือน้อยสุด คนละ 1 ช็อต',dice:'คนที่เต๋าหมดก่อน 1 ช็อต',poker:'คนชิปน้อยสุด ถ้าเท่ากันดื่มทุกคน',duck:'ฝั่งแพ้ทั้งฝั่ง คนละ 1 ช็อต',spy:'ฝั่งแพ้ทั้งฝั่ง คนละ 1 ช็อต',word:'ฝั่งแพ้ทั้งฝั่ง ถ้าทายคำไม่ได้ดื่มทั้งวง',wolf:'ฝั่งแพ้ทั้งฝั่ง คนละ 1 ช็อต'};
+function BAR(g){const v=V;return `<section class="barinfo"><div class="barline">${ic('glass','')}<div><b>${v.mode==='kid'?'จบเกม สุ่มคนแพ้ 1 คน':v.mode==='tipsy'?'จบเกม คนแพ้ดื่มทุกคน':SIP[g]}</b><p>${training?'โหมดซ้อม ไม่ต้องดื่มจริง':v.mode==='kid'?'ดื่ม 1 ช็อต ใครดื่มน้อยโดนก่อน':v.mode==='tipsy'?DRINK[g]:'ครั้งละ 1 ช็อต ไม่เกิน 3 ต่อเกม เพิ่งดื่มไปได้พัก 1 นาที'}</p></div></div><div class="baractions">${dryToggle(v)}<small>ข้ามได้เสมอ</small></div></section>`}
 const LOSE={bomb:'ระเบิดบึ้มคามือ (เล่น 2 คน ต้องโดน 2 ครั้ง)',taboo:'หัวใจหมดก่อน หรือเหลือน้อยสุดตอนหมดเวลา',dice:'เต๋าหมดก่อนเพื่อน',poker:'ชิปน้อยสุดตอนจบ',duck:'ฝั่งของคุณโดนจับ หรือจับผิดตัว',spy:'ฝั่งของคุณโดนจับ หรือจับผิดตัว',word:'ทายคำไม่ได้ หรือโหวตผิดตัว',wolf:'ฝั่งของคุณหมดก่อน'};
 const POINT=k=>['bomb','taboo','dice','poker'].includes(k)?k==='bomb'?'รอด 3 · แพ้ 0':'ชนะ 3 · รอด 1 · แพ้ 0':'ฝั่งชนะ 3 · ฝั่งแพ้ 0 · โหวตถูกบวก 1';
 const GUIDE={
@@ -483,7 +485,7 @@ const HOW=()=>`<h2>วิธีเล่น</h2>
  <div class="how">${Object.keys(G).map(k=>`<div style="--c:var(--${k})">${ic(k,'')}<p><b>${G[k].n}</b>${RULE[k]}</p></div>`).join('')}
  <div style="--c:var(--king)">${ic('crown','')}<p><b>พระราชา</b>จบเกมแล้วเจ้าห้องกดสุ่ม 1 คนจากคนชนะ ให้ออกคำสั่ง 1 ข้อ บางข้อเปลี่ยนกติกาตาหน้า เช่น บัดดี้นรก หรือการ์ดสะท้อน</p></div>
  <div style="--c:#4aa8ff">${ic('shield','')}<p><b>การ์ดป้องกัน</b>ชนะครบ 2 เกมได้ 1 ใบ ใช้แทนการดื่ม 1 ครั้ง หรือไม่รับคำสั่งพระราชา</p></div>
- <div style="--c:#f5b958">${ic('glass','')}<p><b>วงเหล้า</b>เด็กน้อย: ${MODE.kid}<br>ปีศาจร้าย: ${MODE.devil} ไม่เกิน 3 ต่อเกม เพิ่งดื่มไปได้พัก 1 นาที<br>แก้วใครแก้วมัน ไม่ต้องเป็นเหล้าก็ได้ ข้ามได้เสมอ</p></div></div>
+ <div style="--c:#f5b958">${ic('glass','')}<p><b>วงเหล้า</b>เด็กน้อย: ${MODE.kid}<br>ขี้เมา: ${MODE.tipsy}<br>ปีศาจร้าย: ${MODE.devil} ไม่เกิน 3 ต่อเกม เพิ่งดื่มไปได้พัก 1 นาที<br>แก้วใครแก้วมัน ไม่ต้องเป็นเหล้าก็ได้ ข้ามได้เสมอ</p></div></div>
  ${scoring()}<div class="b"><button class="go" data-a="close">เข้าใจแล้ว</button></div>`;
 const A={
  games(){show(`<h2>เลือกเกม</h2><div class="b">${gameOptions(V)}<button data-a="close">กลับ</button></div>`)},
@@ -517,7 +519,7 @@ const A={
   if(b.dataset.v===V.mode)return;
   const m=b.dataset.v;if(m==='fun'||V.mode!=='fun')return send({t:'mode',v:m});
   show(`<div class="barintro">${ic('glass','')}<h2>${E.MODES[m]}</h2><p>${MODE[m]}</p>
-   <p>${m==='kid'?'ใครดื่มน้อยสุดในห้องโดนก่อน จะได้เท่า ๆ กัน':'ไม่เกิน 3 ช็อตต่อคนต่อเกม เพิ่งดื่มไปได้พัก 1 นาที'}</p>
+   <p>${m==='kid'?'ใครดื่มน้อยสุดในห้องโดนก่อน จะได้เท่า ๆ กัน':m==='tipsy'?'เกมที่แบ่งฝั่ง ฝั่งแพ้ดื่มทั้งฝั่ง โดนไม่เกินเกมละ 1 ช็อต':'ไม่เกิน 3 ช็อตต่อคนต่อเกม เพิ่งดื่มไปได้พัก 1 นาที'}</p>
    <small>แอลกอฮอล์เฉพาะ 20 ปีขึ้นไป คนขับรถใช้น้ำเปล่า ข้ามได้เสมอ</small></div>
    <div class="b"><button class="go" data-a="bar" data-v="${m}">เปิดเลย</button><button data-a="close">กลับ</button></div>`)
  },

@@ -364,12 +364,12 @@ test('devil mode: every slip costs one, same moment is merged, rest within a min
   assert.equal(r.g.sips[a],0);act(a,'drank',e);assert.equal(mineOf(t,a).kind,'skip');
   const d=mode('dice',3,'devil');d.host('start');let by,seen=0;const lose=x=>{d.act(d.r.g.cur,'bid',{n:d.view().least,f:1});d.r.g.bid.by=x;d.r.g.bid.n=99;d.act(d.r.g.ids.find(i=>i!==x),'liar');assert.equal(d.r.ph,'open')};
   const x=d.r.g.ids[0];lose(x);assert.equal(mineOf(d,x).kind,'drink');E.tick(d.r,d.r.end);lose(x);assert.equal(mineOf(d,x).kind,'rest');assert.equal(d.r.g.sips[x],1);
-  for(const game of Object.keys(E.GAMES))for(const m of ['kid','devil'])for(let k=0;k<14;k++){
+  for(const game of Object.keys(E.GAMES))for(const m of ['kid','tipsy','devil'])for(let k=0;k<14;k++){
     const q=mode(game,8,m);let any=0;
     for(let n=0;n<3;n++){q.host('start');for(let i=0;q.r.ph!=='result'&&i<4000;i++){rested(q.r);const before=q.r.ph;for(const p of q.r.P){const a=E.bot(q.view(p.id));if(a)E.act(q.r,p.id,a)}
         if(q.r.ph===before)q.r.end?E.tick(q.r,q.r.end):q.host('force');
         if(q.r.g)for(const id of q.r.g.ids)assert((q.r.g.sips[id]||0)<=3)}
-      const tot=Object.values(q.r.g.sips).reduce((a,b)=>a+b,0);any+=tot;if(m==='kid')assert(tot<=1);
+      const tot=Object.values(q.r.g.sips).reduce((a,b)=>a+b,0);any+=tot;if(m==='kid')assert(tot<=1);if(m==='tipsy')assert(Object.values(q.r.g.sips).every(x=>x<=1));
       q.r.P.forEach(p=>q.view(p.id))}
     if(game!=='taboo'&&m==='devil')assert(any>0,game)}
 });
@@ -462,7 +462,7 @@ test('a drawn last game is replayed, latecomers start level with last place, las
 });
 
 test('end of the night: podium, last picks a pal, second and third are exempt, then scores reset',()=>{
-  for(const m of ['fun','kid','devil'])for(const n of [2,3,4,8]){
+  for(const m of ['fun','kid','tipsy','devil'])for(const n of [2,3,4,8]){
     const t=mode('bomb',n,m),{r,host,view,act}=t,id=r.P.map(p=>p.id);host('finale');assert.equal(r.ph,'lobby');
     r.completed=3;r.P.forEach((p,i)=>{p.score=(n-i)*3;p.played=3;p.wins=n-i});r.P[n-1].shield=1;
     act(id[1],'finale');assert.equal(r.ph,'lobby');host('finale');assert.equal(r.ph,'final');
@@ -492,4 +492,19 @@ test('the finale survives people leaving and bots can finish it in practice',ctx
   for(let i=0;i<900&&t.read().ph!=='result';i++){t.step(time+=400);if(['arm','boom'].includes(t.read().ph))t.send('advance')}
   t.send('finale');t.send('finNext');for(let i=0;i<200&&t.read().fin.step!=='end';i++){const v=t.read();if(v.todo)t.play(E.bot(v));t.step(time+=400)}
   assert.equal(t.read().fin.step,'end');t.send('night');assert.equal(t.read().completed,0);assert(t.read().P.every(p=>p.s===0));
+});
+
+test('tipsy mode: nobody drinks during play, then every loser drinks exactly one',()=>{
+  const t=mode('bomb',6,'tipsy'),{r,host,view,act}=t;host('start');
+  while(r.ph!=='result'){assert(!view().tick);E.tick(r,r.end)}
+  assert.equal(r.g.lose.length,3);assert.deepEqual(r.g.tick.map(x=>x.id).sort(),[...r.g.lose].sort());assert(r.g.tick.every(x=>x.kind==='drink'));
+  const [a,b]=r.g.lose;H(r,a).shield=1;act(a,'card',mineOf(t,a).event);assert.equal(mineOf(t,a).kind,'card');
+  assert.equal(r.g.tick.length,3);assert.equal(mineOf(t,b).kind,'drink'); // ใช้การ์ดแล้วไม่ไปโดนคนอื่น
+  const d=mode('dice',4,'tipsy'),g=(d.host('start'),d.r.g);g.dice=Object.fromEntries(g.ids.map((i,k)=>[i,k+1]));
+  const x=g.ids[0];g.bid={n:99,f:1,by:x};d.act(g.ids[1],'liar');assert.equal(d.r.ph,'open');assert(!d.view().tick);E.tick(d.r,d.r.end);
+  assert.equal(d.r.ph,'result');assert.deepEqual(g.tick.map(y=>y.id),[x]);
+  const q=mode('duck',8,'tipsy');q.start();q.discuss();const wrong=q.role('main')[0];q.vote(wrong);
+  assert.equal(q.r.g.side,'bad');assert.deepEqual(q.r.g.tick.map(y=>y.id).sort(),q.role('main').sort());assert(q.r.g.tick.every(y=>y.why.length===1));
+  const z=mode('taboo',4,'tipsy');z.host('start');E.tick(z.r,z.r.end);assert.equal(z.r.g.side,'none');assert.equal(z.r.g.tick.length,0);
+  const w=mode('word',5,'tipsy');w.start();w.act(w.r.g.ans,'giveup');assert.equal(w.r.g.tick.length,5);
 });

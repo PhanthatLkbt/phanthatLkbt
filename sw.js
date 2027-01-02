@@ -1,6 +1,6 @@
 /* ใช้ของใหม่จากเซิร์ฟเวอร์ก่อนเสมอ ถ้าเซิร์ฟเวอร์หลับหรือเน็ตหลุดค่อยใช้หน้าที่เก็บไว้
    ไม่แตะ /api เลย ข้อมูลเกมต้องสดเสมอ */
-const CACHE = 'nianpa-night-9', SHELL = ['/', '/theme.css', '/thai.woff2', '/engine.js', '/qrcode.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
+const CACHE = 'nianpa-tipsy-10', SHELL = ['/', '/theme.css', '/thai.woff2', '/engine.js', '/qrcode.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 const ours = r => r && r.ok && r.headers.get('x-nianpa') === '1'; // หน้า "กำลังตื่น" ของโฮสต์ไม่มีป้ายนี้
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(async u => { const r = await fetch(u, { cache: 'no-cache' }); if (ours(r)) await c.put(u, r); }))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('nianpa-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));

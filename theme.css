@@ -461,7 +461,10 @@ dialog .b .seg button[aria-pressed=true]{background:var(--key)}
 /* ---------- โหมด ใบสรุปวงเหล้า คำสั่งพระราชา ---------- */
 .modebox {width: 100%; text-align: center}
 .modebox p {font-size: 15px; color: var(--dim); margin-top: 7px}
-.mode.three {grid-template-columns: repeat(3,1fr)}
+.mode.four {grid-template-columns: repeat(4,1fr)}
+.mode.four button {font-size: clamp(13px,3.7vw,15px)}
+.mode [data-v=tipsy][aria-pressed=true] {background: #ff9f5a; color: #1f0d00}
+.tipsy {--key: #ffad70; --apricot: #ffad70}
 .mode [data-v=kid][aria-pressed=true] {background: #ffca79}
 .mode [data-v=devil][aria-pressed=true] {background: #ff6b5e; color: #1c0402}
 .devil {--key: #ff8f7f; --apricot: #ff8f7f}
