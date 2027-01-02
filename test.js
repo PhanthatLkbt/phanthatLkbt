@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const E = require('./engine.js');
 
 function table(game, n=12) {
-  const r=E.newRoom('1234',game);
+  const r=E.newRoom('1234',game);r.goal=0;
   for(let i=1;i<=n;i++) E.join(r,'ผู้เล่น '+i);
   const role=k=>r.g.ids.filter(id=>r.g.role[id]===k);
   const view=(id=r.host)=>E.view(r,id);
@@ -84,9 +84,9 @@ test('12 players keep their own totals across all games and king, even after a r
   }
   assert.equal(r.ph,'result');
   assert.equal(view().completed,4);
-  assert.equal(r.P.find(p=>p.id===doc).byGame.wolf,4);
+  assert([4,5].includes(r.P.find(p=>p.id===doc).byGame.wolf)); // +1 ถ้าที่ 1 แพ้
   assert(r.P.every(p=>p.played===4&&p.score===Object.values(p.byGame).reduce((a,b)=>a+b)));
-  assert(r.P.every(p=>p.score<=16&&p.wins<=4));
+  assert(r.P.every(p=>p.score<=20&&p.wins<=4));
   const fresh=E.newRoom('4321','duck');
   assert.equal(E.join(fresh,r.P[0].n).score,0);
 });
@@ -384,7 +384,7 @@ test('protection card: two wins earn one, hold one at most, and it refuses a roy
   const {r,host,act,view}=table('bomb',4);const safe=()=>r.P.slice(0,1).map(p=>p.id);
   const play=()=>{host('start');let n=0;while(r.ph!=='result'){if(r.ph==='bomb')r.g.hold=r.P.slice(1).map(p=>p.id).filter(i=>r.g.hp[i]>0)[0];E.tick(r,r.end);assert(++n<50)}};
   play();assert.equal(view().me.shield,false);assert(view().me.near);play();assert(view().me.shield);assert.deepEqual(view().lucky.map(p=>p.id),safe());
-  play();play();assert.equal(r.P[0].shield,1);assert.equal(r.P[1].shield,0);
+  play();play();assert.equal(r.P[0].shield,1);
   host('king');const k=r.g.king;assert.equal(k,r.P[0].id);const o=r.P[1],u=r.P[2];o.shield=u.shield=1;
   act(o.id,'shield');assert.equal(o.shield,1);
   const i=E.ORDERS.findIndex(x=>x.pick===1&&!x.next);act(o.id,'order',{i,ids:[u.id]});assert(!view().order);
@@ -436,4 +436,60 @@ test('practice bomb: only a new word in the category passes it on',()=>{
   const t=solo('bomb');t.send('start');t.send('advance');const v=t.read();assert.equal(v.ph,'bomb');assert.equal(v.todo,'bomb');assert.equal(v.say.length,3);
   let ok=0;for(const w of v.say){if(t.read().todo!=='bomb')break;try{t.send('say',w);ok++}catch(e){assert.match(e.message,/ซ้ำ|ไม่ใช่/)}}
   assert.equal(ok,1);assert.notEqual(t.read().hold.id,v.me.id);assert.match(t.read().line,/พูดว่า/);
+});
+
+const bombs=(t,lose)=>{const {r}=t;t.host('start');let n=0;while(r.ph!=='result'){if(r.ph==='bomb'){const x=lose.find(i=>r.g.hp[i]>0);if(x)r.g.hold=x}E.tick(r,r.end);assert(++n<60)}};
+
+test('bounty: beating a lone leader gives each winner one more, and the last game counts double',()=>{
+  const t=table('bomb',5),{r,host,view,act}=t,[a,b,c,d,e]=r.P.map(p=>p.id),s=i=>H(r,i).score;
+  act(b,'goal',5);host('goal',7);assert.equal(r.goal,0);host('goal',5);assert.equal(r.goal,5);
+  bombs(t,[c,d,e]);assert.equal(s(a),3);assert(!view().boss);
+  bombs(t,[b,c,d]);assert.equal(s(a),6);assert.equal(s(e),3);assert(!view().hunted);
+  host('lobby');assert.equal(view().boss.id,a);
+  bombs(t,[a,b,c]);assert(view().hunted);assert.equal(s(d),4);assert.equal(s(e),7);assert.equal(view(d).P.find(p=>p.id===d).hunt,true);
+  bombs(t,[a,b,c]);assert(!view().hunted);assert.equal(s(e),10);
+  host('goal',8);assert.equal(r.goal,5);host('lobby');host('goal',5);assert(view().final);
+  bombs(t,[e,a,b]);assert(view().hunted&&view().night);assert.equal(s(c),8);assert.equal(s(d),15);assert.equal(r.completed,5);
+  assert.throws(()=>host('start'),/ครบ 5 เกม/);host('lobby');host('goal',5);host('goal',8);assert.equal(view().night,false);host('start');assert.equal(r.ph,'arm');
+});
+
+test('a drawn last game is replayed, latecomers start level with last place, last place gets help every third game',()=>{
+  const t=table('taboo',4),{r,host,view,act}=t;host('goal',5);r.completed=4;r.P.forEach((p,i)=>p.score=10-i);
+  host('start');E.tick(r,r.end);assert.equal(r.g.side,'none');assert(!view().night);assert(view().final);
+  const late=E.join(r,'มาช้า');assert.equal(late.score,7);assert.equal(late.head,7);assert.equal(E.view(r,late.id).P.find(p=>p.id===late.id).head,7);
+  const q=table('bomb',4),[a,b,c,d]=q.r.P.map(p=>p.id);bombs(q,[b,c,d]);bombs(q,[a,c,d]);assert(q.r.P.every(p=>!p.shield));
+  bombs(q,[a,b,d]);assert.equal(q.view().gift.id,d);assert.equal(H(q.r,d).shield,1);assert.equal(q.r.P.filter(p=>p.shield).length,1);
+});
+
+test('end of the night: podium, last picks a pal, second and third are exempt, then scores reset',()=>{
+  for(const m of ['fun','kid','devil'])for(const n of [2,3,4,8]){
+    const t=mode('bomb',n,m),{r,host,view,act}=t,id=r.P.map(p=>p.id);host('finale');assert.equal(r.ph,'lobby');
+    r.completed=3;r.P.forEach((p,i)=>{p.score=(n-i)*3;p.played=3;p.wins=n-i});r.P[n-1].shield=1;
+    act(id[1],'finale');assert.equal(r.ph,'lobby');host('finale');assert.equal(r.ph,'final');
+    let f=view().fin;assert.equal(f.step,'podium');assert.equal(f.top[0].id,id[0]);assert.equal(f.last.id,id[n-1]);assert.equal(view(id[1]).fin.rank,2);
+    assert.deepEqual(f.free.map(p=>p.id),n===2?[]:n<5?[id[1]]:[id[1],id[2]]);
+    act(id[1],'finNext');assert.equal(view().fin.step,'podium');host('finNext');
+    if(n>4){const last=id[n-1],v=view(last);assert.equal(v.todo,'pal');assert(!v.cand.some(p=>[id[0],id[1],id[2],last].includes(p.id)));assert(!view().cand);
+      act(last,'pal',id[1]);act(id[3],'pal',id[4]);assert.equal(view().fin.step,'pal');act(last,'pal',id[3]);assert.equal(view().fin.pal.id,id[3])}
+    if(n===4){assert.deepEqual(view(id[3]).cand.map(p=>p.id).sort(),[id[0],id[2]].sort());act(id[3],'pal',id[0])}
+    assert.equal(view().fin.step,'order');const k=view(id[0]);assert.equal(k.todo,'finorder');
+    assert(!k.men.some(p=>[id[0],...k.fin.free.map(p=>p.id)].includes(p.id)));if(m==='fun')assert(k.men.length<=2);
+    const next=E.ORDERS.findIndex(o=>o.next&&!o.pick&&!o.bar),one=E.ORDERS.findIndex(o=>o.pick===1&&!o.next);
+    act(id[0],'order',{i:next,ids:[]});if(n>2)act(id[0],'order',{i:one,ids:[id[1]]});act(id[n-1],'order',{i:one,ids:[id[n-1]]});assert.equal(view().fin.step,'order');
+    const a=E.bot(k);assert.equal(a.t,'order');act(id[0],'order',a.v);f=view().fin;assert.equal(f.step,'end');assert(f.order.t&&!/[{}]/.test(f.order.t));
+    if(m!=='fun'){assert(view(id[n-1]).fin.hit);act(id[n-1],'shield');assert(!view(id[n-1]).fin.hit);assert.equal(r.P[n-1].shield,0)}
+    if(n>2){assert(!view(id[1]).fin.hit)}
+    const pts=r.P.map(p=>p.score);host('lobby');assert.deepEqual(r.P.map(p=>p.score),pts);host('finale');act(id[1],'night');assert(r.completed);host('night');
+    assert.equal(r.ph,'lobby');assert.equal(r.completed,0);assert(r.P.every(p=>!p.score&&!p.shield&&!p.played&&!Object.values(p.byGame).some(Boolean)));host('start');assert.equal(r.ph,'arm');
+  }
+});
+
+test('the finale survives people leaving and bots can finish it in practice',ctx=>{
+  for(let k=0;k<8;k++){const t=table('bomb',8),{r,host}=t;r.completed=2;r.P.forEach((p,i)=>{p.score=8-i;p.played=2});host('finale');
+    for(let n=0;n<8&&r.fin&&r.fin.step!=='end';n++){if(n===k%4){const x=[r.fin.last,r.fin.king][k%2];if(H(r,x))E.act(r,x,{t:'leave'})}r.P.forEach(p=>t.view(p.id));t.host('finNext')}
+    assert.equal(r.fin.step,'end');r.P.forEach(p=>t.view(p.id));t.host('night');assert.equal(r.ph,'lobby')}
+  let time=Date.now();ctx.mock.method(Date,'now',()=>time);const t=solo('bomb');t.send('size',6);t.send('start');
+  for(let i=0;i<900&&t.read().ph!=='result';i++){t.step(time+=400);if(['arm','boom'].includes(t.read().ph))t.send('advance')}
+  t.send('finale');t.send('finNext');for(let i=0;i<200&&t.read().fin.step!=='end';i++){const v=t.read();if(v.todo)t.play(E.bot(v));t.step(time+=400)}
+  assert.equal(t.read().fin.step,'end');t.send('night');assert.equal(t.read().completed,0);assert(t.read().P.every(p=>p.s===0));
 });

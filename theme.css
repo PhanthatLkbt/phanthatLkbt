@@ -543,3 +543,32 @@ dialog .guide3+.b {position: sticky; bottom: -16px; margin-bottom: -12px; backgr
 .bill h3 {margin: 0; line-height: 1.4}
 .says.short {grid-template-columns: repeat(3,1fr)}
 .says.short button {padding: 8px 4px; min-height: 72px; font-size: 18px}
+
+/* ---------- จำนวนเกม ค่าหัว และจบคืน ---------- */
+.goalbox p {margin: 0 0 7px}
+.goalbox p b {color: var(--ink)}
+.seg button[disabled] {opacity: .35; cursor: default}
+.stakes {display: grid; gap: 6px; width: 100%; font-size: 15px}
+.stakes span {display: block; background: #2a2210; color: #ffe7ad; border-radius: 14px; padding: 8px 13px; line-height: 1.45}
+.stakes svg {width: 22px; height: 17px; margin-right: 6px; vertical-align: -2px}
+.stakes .x2 {background: #3a1210; color: #ffc4ba}
+dialog .stakes {margin-top: 12px}
+.podium {display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr); align-items: end; gap: 8px; width: 100%}
+.pod {display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; gap: 4px; min-width: 0; animation: jumpin .5s both}
+.pod>b {font-size: 16px; max-width: 100%; overflow-wrap: anywhere; line-height: 1.3}
+.pod .cr {width: 62px; height: 40px; margin-bottom: -8px}
+.pod>div {width: 100%; border-radius: 16px 16px 0 0; background: #26262a; padding: 10px 4px; display: grid; align-content: start; text-align: center}
+.pod strong {font-size: 30px; line-height: 1.2}
+.pod small {font-size: 14px; color: #cfcfd6}
+.p1 {animation-delay: 3.9s}
+.p2 {animation-delay: 2.3s}
+.p3 {animation-delay: .9s}
+.p1>div {height: 146px; background: #6a4a0c}
+.p2>div {height: 116px; background: #42454f}
+.p3>div {height: 98px; background: #52311f}
+.later {animation: jumpin .4s 4.9s both; font-size: 17px; color: var(--dim)}
+.later b {color: var(--ink)}
+.seen .pod,.later.seen {animation: none}
+.toll {display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; background: #251a0d; border: 1px solid #81592a; border-radius: 18px; padding: 11px 14px; font-size: 18px; font-weight: 650; color: #ffd089}
+.toll svg {width: 30px; height: 30px; flex: none}
+@media (prefers-reduced-motion:reduce) {.pod,.later {animation: none}}
