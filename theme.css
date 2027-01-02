@@ -399,3 +399,25 @@ dialog h2+p {margin-top: 7px}
  .warmup svg {width: 24px}
  .tick .task {font-size: 15px}
 }
+
+/* Solo practice */
+.homehint,.botlink,.trainbar,.botsetup>div,.botsetup [role=group],.previewTask {display:flex;align-items:center;gap:8px}
+.homehint {flex-wrap:wrap;justify-content:center;margin:8px 0 14px;gap:5px 14px}
+.homehint .tagline {margin:0;font-size:14px}
+.botlink,.trainbar button,.previewTask {font-size:14px;min-height:42px;background:#211c2e;color:#dac4ff;border-radius:14px;padding:6px 13px}
+.botlink {border:1px solid #433557}
+.trainbar {color:#d7bcff;background:#15121d;padding:4px 10px;justify-content:center;flex-wrap:wrap;font-size:13px;gap:4px 10px}
+.trainbar button {min-height:40px;padding:6px 9px;font-size:13px}
+.trainbar button:last-child {background:none;text-decoration:underline;text-underline-offset:4px}
+.botsetup {width:100%;text-align:left}
+.botsetup>div {justify-content:space-between;flex-wrap:wrap;font-size:14px}
+.botsetup [role=group] {gap:3px}
+.botsetup button {background:#18181c;color:var(--dim);font-size:15px;border-radius:12px;width:clamp(37px,10.7vw,50px);padding:0;min-height:43px}
+.botsetup button[aria-pressed=true] {background:#dec8ff;color:#231936}
+.botsetup small {display:block;color:var(--dim);margin-top:7px}
+.previewTask {width:100%;justify-content:space-between;margin-top:10px}
+.previewTask span {font-weight:500}
+.sample p {font-size:15px;color:#c8c5cc}
+.sample .seg {margin:15px 0;grid-template-columns:1fr 1fr}
+.baractions {flex-wrap:wrap}
+@media(max-width:375px){.homehint .tagline{display:none}.trainbar {gap:2px;font-size:12px}.trainbar button{font-size:12px;padding:5px}}

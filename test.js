@@ -435,3 +435,55 @@ test('the 32 warm-up questions do not repeat and stale controls cannot interrupt
  assert.equal(seen.size,32);assert.equal(r.completed,0);
  host('lobby');host('start');assert.equal(r.ph,'dice');
 });
+
+function solo(game){
+ const t=E.practice('คนเล่น',game);
+ return {...t,send:(type,v)=>t.play({t:type,v,n:t.read().no})};
+}
+
+test('practice keeps the human and bot identities across games, no room code',()=>{
+ const t=solo('poker'),ids=()=>t.read().P.map(p=>p.id),roster=ids();
+ assert.equal(t.read().code,'');assert.equal(t.read().mode,'bar');assert.equal(roster.length,12);
+ t.send('game','dice');assert.equal(ids().length,8);t.send('size',12);assert.equal(ids().length,8);
+ t.send('game','wolf');assert.deepEqual(ids(),roster);
+ t.send('game','taboo');t.send('size',2);t.send('start');t.send('slip');
+ const card=t.read().tick.find(x=>x.id===roster[0]);assert.equal(card.k,1);
+ t.send('pass',card.event);assert.equal(t.read().tick[0].kind,'mission');
+ t.send('drank',card.event);assert.ok(!t.read().tick);
+ t.send('slip');assert.equal(t.read().tick[0].kind,'mission');
+ t.send('advance');assert.equal(t.read().ph,'result');
+ const pts=t.read().P.map(p=>p.s);assert.ok(pts.some(x=>x>0));
+ t.send('lobby');t.send('game','wolf');assert.equal(ids().length,6);
+ assert.deepEqual(t.read().P.slice(0,2).map(p=>p.s),pts);
+ assert.ok(solo('wolf').read().P.every(p=>p.s===0));
+});
+
+test('practice: bots vote privately and the sample deck is independent',()=>{
+ const t=solo('taboo'),draw=E.missionPreview();
+ for(const [duo,count] of [[false,36],[true,16]]){
+   assert.equal(new Set(Array.from({length:count},()=>draw(duo))).size,count);
+ }
+ t.send('warmup');const now=Date.now();t.step(now);t.step(now+3500);
+ assert.equal(t.read().card.count,11);assert.ok(!t.read().card.teams);
+ t.send('pickPoll',1);assert.equal(t.read().card.teams.flat().length,12);
+ t.send('lobby');t.send('dry',true);t.send('start');t.send('advance');t.send('slip');
+ assert.equal(t.read().tick.find(p=>p.id===t.read().me.id).kind,'mission');
+});
+
+test('bot practice can finish all eight games with a single human',ctx=>{
+ let time=Date.now();ctx.mock.method(Date,'now',()=>time);
+ for(const game of Object.keys(E.GAMES)){
+  const t=solo(game);
+  t.send('start');
+  let now=Date.now();
+  for(let i=0;i<1200;i++){
+   const v=t.read();
+   if(v.ph==='result')break;
+   if(v.ph==='chat'){t.send('slip');t.send('advance')}
+   else if(v.todo){const a=E.bot(v);if(a)t.play(a)}
+   else if(['pair','show','boom','open','dayend','arm'].includes(v.ph))t.send('advance');
+   time=now+=400;t.step(now);
+  }
+  assert.equal(t.read().ph,'result',game+' '+t.read().ph);
+ }
+});

@@ -677,5 +677,73 @@
     }
     return null;
   }
-  return { GAMES, MAX, LEVELS, newRoom, join, act, view, tick, setOn, passHost, bot, rid };
+  // Private, in-memory table. No room code, API requests or shared session.
+  function practice(name='ผู้เล่น',game='poker') {
+    const r=newRoom('',game), me=join(r,name);
+    for(const n of 'โอ๊ต มิ้นท์ บอส แพรว เจมส์ ฝน นัท ปอ เบียร์ ออม ตูน'.split(' '))join(r,n);
+    const all=r.P.slice(), pending=new Map();
+    let size=12,turn=-1,chatAt=0;
+    function resize(){
+      r.P=all.slice(0,Math.min(size,GAMES[r.game].max||MAX));
+      bump(r);
+    }
+    resize();
+    act(r,me.id,{t:'mode',v:'bar'});
+    const read=()=>view(r,me.id);
+    function play(a){
+      if(a.n!==r.turnNo||a.t==='kick'||a.t==='leave')return;
+      if(a.t==='size'&&r.ph==='lobby'&&[2,4,6,8,12].includes(a.v)&&a.v>=GAMES[r.game].min&&a.v<=(GAMES[r.game].max||MAX)){
+        size=a.v;resize();return;
+      }
+      if(a.t==='slip'&&r.ph==='chat'){
+        const observer=r.P[1], target=view(r,observer.id).tb.w.find(x=>x.id===me.id);
+        act(r,observer.id,{t:'catch',v:{id:me.id,k:target.k},n:r.turnNo});return;
+      }
+      if(a.t==='advance'){
+        if(['pair','arm','boom','show','open','dayend','chat'].includes(r.ph))tick(r,r.end);
+        else if(r.ph==='turn'&&!read().todo){
+          while(r.ph==='turn'&&!read().todo)next(r);
+        }else if(r.ph==='ask'&&!read().todo)act(r,r.g.ans,{t:'solved',n:r.turnNo});
+        return;
+      }
+      act(r,me.id,a);
+      if(a.t==='game'&&r.ph==='lobby'){
+        size=Math.max(size,GAMES[r.game].min);
+        resize();
+      }
+    }
+    function step(now){
+      tick(r,now);
+      if(['lobby','result'].includes(r.ph)||(r.ph==='card'&&(!r.card.poll||r.card.teams)))return;
+      if(turn!==r.turnNo){turn=r.turnNo;pending.clear();chatAt=now+8500}
+      if(r.ph==='chat'){
+        if(now<chatAt||r.g.tick.some(x=>x.id===me.id))return;
+        chatAt=now+8500;
+        const by=r.P[1], others=view(r,by.id).tb.w.filter(p=>p.w);
+        const target=others[rnd(others.length)];
+        act(r,by.id,{t:'catch',v:{id:target.id,k:target.k},n:turn});return;
+      }
+      // Hold the discussion until the human player is ready.
+      if(r.ph==='talk'&&read().todo)return;
+      const wait=({turn:1100,talk:400,ask:8000,king:3000,bomb:850,dice:950,hand:1200,card:1600})[r.ph]||750;
+      for(const p of r.P.slice(1)){
+        if(r.turnNo!==turn)break;
+        const v=view(r,p.id);
+        if(!v.todo&&r.ph!=='card')continue;
+        const key=p.id+'/'+v.todo;
+        if(!pending.has(key))pending.set(key,now+wait*(1+Math.random()));
+        if(now<pending.get(key))continue;
+        const a=bot(v);
+        if(a)act(r,p.id,a);
+      }
+    }
+    return {read,play,step,get version(){return r.v}};
+  }
+
+  // Preview from the same decks without giving a player a penalty.
+  function missionPreview(){
+    const deck={};
+    return duo=>draw({deck},duo?'duo':'mission',duo?DUO:MISSION);
+  }
+  return { practice, missionPreview, GAMES, MAX, LEVELS, newRoom, join, act, view, tick, setOn, passHost, bot, rid };
 });
