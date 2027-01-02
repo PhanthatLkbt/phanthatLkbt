@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>เนียนปะ? เกมปาร์ตี้จับโป๊ะ</title>
-<meta name="description" content="เนียนปะ? เกมปาร์ตี้ 4 เกมบนมือถือ สแกน QR เล่นกับเพื่อน สะสมแต้มข้ามเกมในห้องเดียวกัน">
+<meta name="description" content="เนียนปะ? เกมปาร์ตี้ 5 เกมบนมือถือ สแกน QR เล่นกับเพื่อน สะสมแต้มข้ามเกมในห้องเดียวกัน">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -28,6 +28,9 @@
 <symbol id="a2" viewBox="0 0 60 60"><path d="M15 13Q18 1 31 1q12 1 13 12z" fill="#3b5bff" stroke-width="2.5"/><path d="M36 13h18q-2-6-12-6z" fill="#3b5bff" stroke-width="2.5"/></symbol>
 <symbol id="a3" viewBox="0 0 60 60"><path d="M22 6Q18-1 12 2M38 6q4-7 10-4" fill="none" stroke-width="2.5"/><circle cx="11" cy="3" r="3.5" fill="#ffe14d" stroke-width="2"/><circle cx="49" cy="3" r="3.5" fill="#ffe14d" stroke-width="2"/></symbol>
 <symbol id="a4" viewBox="0 0 60 60"><path d="M17 9 19-2l6 6 5-7 5 7 6-6 2 11z" fill="#ffd23f" stroke-width="2.5"/></symbol>
+<symbol id="bomb" viewBox="0 0 100 100"><path d="M58 22q6-16 20-10" fill="none" stroke-width="5"/><path d="M80 0l3 7 8-2-4 7 7 5-8 2-1 8-6-6-7 3 3-8-5-6 8-1z" fill="#ffd23f" stroke-width="3"/><path d="M38 26l22-8 6 14-24 8z" fill="#8a84b8"/><circle cx="48" cy="62" r="34" fill="#57518a"/><path d="M66 34q20 12 15 36-6 20-26 25 22-22 11-61z" fill="#1b1830" opacity=".25" stroke="none"/><path d="M24 50q4-10 13-14" stroke="#fff" fill="none" stroke-width="5"/><circle cx="36" cy="62" r="10" fill="#fff"/><circle cx="60" cy="62" r="10" fill="#fff"/><circle cx="38" cy="64" r="4" fill="#1b1830" stroke="none"/><circle cx="62" cy="64" r="4" fill="#1b1830" stroke="none"/><path d="M38 82q10-10 20 0" fill="none"/></symbol>
+<symbol id="boom" viewBox="0 0 100 100"><path d="M50 2l9 20 19-13-3 22 23 1-16 16 16 15-23 3 4 22-20-11-9 21-10-21-20 12 4-23-22-3 16-15L2 32l23-1-4-22 20 13z" fill="#ff8a2b"/><path d="M50 24l6 13 13-5-3 13 13 6-12 7 3 13-13-4-7 12-7-12-13 4 3-13-12-7 13-6-3-13 13 5z" fill="#ffe14d"/><path d="M38 46l7 7M45 46l-7 7M56 46l7 7M63 46l-7 7M43 66q8-7 16 0" fill="none"/></symbol>
+<symbol id="sc-bomb" viewBox="0 0 320 110" preserveAspectRatio="xMidYMid slice"><g stroke="none"><path d="M0 0h320v110H0z" fill="#5e1d1d"/><path d="M160 60 0 10V0h60zM160 60 110 0h40zM160 60 200 0h50zM160 60l160-40v40zM160 60 0 50v40zM160 60 20 110h70zM160 60l-10 50h50zM160 60l90 50h70V96z" fill="#7d2b28"/></g></symbol>
 <symbol id="sc-wolf" viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice"><g stroke="none"><path d="M0 0h160v110H0z" fill="#382766"/><circle cx="80" cy="52" r="46" fill="#ffe9a8"/><path d="M0 110V70l16-26 16 30 14-22 14 30 20-8 20 8 14-32 16 26 14-30 16 24v40z" fill="#231942"/><path d="M14 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM142 12l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#fff"/></g></symbol>
 <symbol id="sc-spy" viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice"><g stroke="none"><path d="M0 0h160v110H0z" fill="#14594d"/><path d="M0 110V42h22v14h14V26h24v84zM104 110V34h22v18h12V40h22v70z" fill="#0f3535"/><path d="M6 50h5v6H6zM6 64h5v6H6zM42 34h5v6h-5zM50 46h5v6h-5zM42 58h5v6h-5zM110 42h5v6h-5zM118 56h5v6h-5zM146 48h5v6h-5zM146 64h5v6h-5z" fill="#fedb89"/></g></symbol>
 <symbol id="sc-word" viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice"><g stroke="none"><path d="M0 0h160v110H0z" fill="#7b3854"/><path d="M0 74q20-16 40 0t40 0 40 0 40 0v36H0z" fill="#562339"/></g><path d="M8 12h40v26H30l-9 10v-10H8z" fill="#fff" stroke-width="3"/><path d="M18 25h1M28 25h1M38 25h1" stroke-width="5"/><path d="M116 14q0-8 9-8t9 8-9 10v5M125 37v1" fill="none" stroke="#fff" stroke-width="6"/></symbol>
@@ -43,17 +46,20 @@
 {
 const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg'),E=Nianpa,G=E.GAMES;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const IC={duck:'duck',wolf:'wolf',word:'rabbit',spy:'spy'},ic=(n,c='pic')=>`<svg class="${c}" aria-hidden="true"><use href="#${IC[n]||n}"/></svg>`;
+const IC={bomb:'bomb',duck:'duck',wolf:'wolf',word:'rabbit',spy:'spy'},ic=(n,c='pic')=>`<svg class="${c}" aria-hidden="true"><use href="#${IC[n]||n}"/></svg>`;
 const PAL=['#ff5d5d','#4aa8ff','#b6e84a','#ffb52e','#ff8ad0','#7be0d0','#c79bff','#fff0cf','#ff8a4a','#8fb0c9'];
 const av=(p,k='')=>`<svg class="av ${k}" viewBox="0 -6 60 66" style="color:${PAL[p.c%10]}" aria-hidden="true"><use href="#pawn" width="60" height="60"/><use href="#a${(p.c+(p.c>9?2:0))%5}" width="60" height="60" overflow="visible"/></svg>`;
 const chipP=p=>`<span class="chip">${av(p)}${esc(p.n)}</span>`;
-const DESC={wolf:['หาหมาป่าที่แฝงตัว','6–20 คน · 15–30 นาที'],spy:['หาคนที่ไม่รู้ว่าอยู่ที่ไหน','4–20 คน · 8–12 นาที'],word:['ทายคำแล้วจับ Insider','4–20 คน · ตั้งเวลาได้'],duck:['หาคนที่ได้คำไม่เหมือนเพื่อน','4–20 คน · 6–10 นาที']};
+const DESC={wolf:['หาหมาป่าที่แฝงตัว','6–20 คน · 15–30 นาที'],spy:['หาคนที่ไม่รู้ว่าอยู่ที่ไหน','4–20 คน · 8–12 นาที'],word:['ทายคำแล้วจับ Insider','4–20 คน · ตั้งเวลาได้'],bomb:['พูดแล้วรีบส่งต่อ ก่อนบึ้มคามือ','4–20 คน · 3–5 นาที'],duck:['หาคนที่ได้คำไม่เหมือนเพื่อน','4–20 คน · 6–10 นาที']};
 const ls={get(k){try{return JSON.parse(localStorage.getItem('nianpa-'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('nianpa-'+k):localStorage.setItem('nianpa-'+k,JSON.stringify(v))}catch{}}};
 let ask=null,V=null,scr='load',net=null,online=false,base='',want='duck',code='',sel=null,open=false,key='',last='',deadline=0,busy=false,held=false,dirty=false,slow=0,snd=ls.get('snd')!==false,prevTodo=null;
 
 /* ---------- เสียงและสั่น ---------- */
 let ac;const beep=(f,d=.12,w=0)=>{if(!snd)return;try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}};
 const ding=()=>{beep(660);beep(880,.2,.12);try{snd&&navigator.vibrate?.([90,60,90])}catch{}};
+let boomed=0,fuseT=0;
+const fuse=()=>{clearTimeout(fuseT);const k=V?.no,t0=Date.now();const t=()=>{if(V?.ph!='bomb'||!V.todo||(k!=null&&V.no!=k&&Date.now()-t0>400))return;beep(1250,.03);fuseT=setTimeout(t,Math.max(110,420-(Date.now()-t0)/16))};fuseT=setTimeout(t,120)};
+const blast=me=>{if(!snd)return;try{navigator.vibrate?.(me?[500,80,300]:150)}catch{}try{ac??=new AudioContext();ac.resume();const n=ac.sampleRate*1.1|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/n*6);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=900;g.gain.value=me?.9:.5;s.connect(f).connect(g).connect(ac.destination);s.start()}catch{}};
 const toast=m=>{$('#toast').innerHTML=`<div class="toast pop">${esc(m)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').textContent='',3200)};
 
 /* ---------- ต่อกับเซิร์ฟเวอร์ ---------- */
@@ -98,12 +104,12 @@ function remote(c,tok){
 }
 /* โหมดลองกด: เกมจริงทุกอย่าง แต่เพื่อน 11 คนเป็นบอท */
 function local(name,game){const r=E.newRoom('1234',game),me=E.join(r,name);'โอ๊ต มิ้นท์ บอส แพรว เจมส์ ฝน นัท ปอ เบียร์ ออม ตูน'.split(' ').forEach(n=>E.join(r,n));const due={};let v=0;
- const push=()=>{if(r.v!=v){v=r.v;got(E.view(r,me.id))}},t=setInterval(()=>{const now=Date.now();for(const p of r.P){if(p===me)continue;const a=E.bot(E.view(r,p.id)),k=p.id+r.turnNo+(a?.t||'');if(!a)continue;if(!due[k]){const w=r.ph=='ask'?9000:r.ph=='turn'?1600:r.ph=='talk'?5000:r.ph=='king'?6000:900;due[k]=now+w+Math.random()*w}else if(now>due[k])E.act(r,p.id,a)}E.tick(r,now);push()},200);
+ const push=()=>{if(r.v!=v){v=r.v;got(E.view(r,me.id))}},t=setInterval(()=>{const now=Date.now();for(const p of r.P){if(p===me)continue;const a=E.bot(E.view(r,p.id)),k=p.id+r.turnNo+(a?.t||'');if(!a)continue;if(!due[k]){const w=r.ph=='ask'?9000:r.ph=='turn'?1600:r.ph=='talk'?5000:r.ph=='king'?6000:r.ph=='bomb'?1100:900;due[k]=now+w+Math.random()*w}else if(now>due[k])E.act(r,p.id,a)}E.tick(r,now);push()},200);
  setTimeout(push);return{act:async a=>{E.act(r,me.id,a);push()},close(){clearInterval(t)}}}
 function enter(c,tok,n){net?.close();key=last=prevTodo='';sel=null;open=false;ls.set('room',{c,tok});code=c;V=null;try{history.replaceState(null,'','#'+c)}catch{}scr='load';draw();net=n||remote(c,tok);try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}}
 function bye(m){net?.close();net=null;V=null;ls.set('room',null);try{history.replaceState(null,'','#')}catch{}code='';scr='home';$('#demo').innerHTML='';draw();if(m)toast(m)}
-function got(v){if(v.kicked)return bye('คุณออกจากห้องแล้ว');deadline=v.left!=null?Date.now()+v.left:0;const nk=v.ph+v.no+(v.todo||'')+(v.game);if(nk!=key){sel=v.aim||null;if(v.ph!='reveal'||!key.startsWith('reveal'))open=false;key=nk;slow=Date.now();if(dlg.open&&dlg.dataset.k!='keep')dlg.close();scrollTo(0,0)}
- const tk=v.todo&&v.todo+v.no;if(tk&&tk!=prevTodo&&['turn','guess','vote','ask','night-wolf','night-doc','night-seer','night-vil'].includes(v.todo))ding();prevTodo=tk;
+function got(v){if(v.kicked)return bye('คุณออกจากห้องแล้ว');deadline=v.left!=null?Date.now()+v.left:0;const nk=v.ph+v.no+(v.todo||'')+(v.game);if(nk!=key){sel=v.aim||null;if(v.ph!='reveal'||!key.startsWith('reveal'))open=false;key=nk;slow=Date.now();if(dlg.open&&dlg.dataset.k!='keep'&&!(v.ph=='bomb'&&!v.todo))dlg.close();scrollTo(0,0)}
+ const tk=v.todo&&v.todo+v.no;if(tk&&tk!=prevTodo&&['turn','guess','vote','ask','night-wolf','night-doc','night-seer','night-vil'].includes(v.todo))ding();if(tk&&tk!=prevTodo&&v.todo=='bomb'){beep(990,.09);try{snd&&navigator.vibrate?.(120)}catch{}fuse()}prevTodo=tk;if(v.ph=='boom'&&boomed!=v.no){boomed=v.no;blast(v.hold.id==v.me.id)}
  const{left,v:_,...rest}=v,s=JSON.stringify(rest);V=v;scr='game';if(s==last)return;last=s;draw()}
 
 /* ---------- ชิ้นส่วนหน้าจอ ---------- */
@@ -111,7 +117,7 @@ const btn=(a,l,x='')=>`<button class="go" data-a="${a}" ${x}>${l}</button>`;
 const NOPRESS='<p class="no">ไม่ต้องกดอะไร</p>';
 const names=a=>a.map(esc).join(', ');
 function page(o){const st=V&&V.ph!='lobby'&&V.ph!='result'&&V.ph!='king'?G[V.game].steps:null;
- return `<div class="s ${o.act?'act':o.win?'party':''}" style="--c:var(--${o.c||V?.game||want})"><div class="top">${st?`<ol>${st.map((x,i)=>`<li ${i==o.at?'aria-current="step"':''}>${x}</li>`).join('')}</ol>`:`<span style="flex:1">${o.back?`<button class="alt" data-a="home" style="padding:0">‹ กลับ</button>`:''}</span>`}${o.time&&deadline?'<span class="clock" id="clk"></span>':''}${V?.ph==='lobby'?'<button class="scores" data-a="scores">คะแนนรวม</button>':''}${V?'<button class="m" data-a="menu" aria-label="เมนู">⋯</button>':''}</div>
+ return `<div class="s ${o.act?'act':o.win?'party':''}${o.hot?' hot':''}" style="--c:var(--${o.c||V?.game||want})"><div class="top">${st?`<ol>${st.map((x,i)=>`<li ${i==o.at?'aria-current="step"':''}>${x}</li>`).join('')}</ol>`:`<span style="flex:1">${o.back?`<button class="alt" data-a="home" style="padding:0">‹ กลับ</button>`:''}</span>`}${o.time&&deadline?'<span class="clock" id="clk"></span>':''}${V?.ph==='lobby'?'<button class="scores" data-a="scores">คะแนนรวม</button>':''}${V?'<button class="m" data-a="menu" aria-label="เมนู">⋯</button>':''}</div>
  <div class="mid">${o.pic||''}<h1 tabindex="-1" ${o.win?'class="won"':""}>${o.h}</h1>${o.p?`<p class="dim">${o.p}</p>`:''}${o.b||''}</div>
  <div class="end">${o.mine&&V.mine?`<button class="mine" data-a="peek">${V.pack?.length&&V.ph==='night'?'ดูบทและเป้าหมายของฝูง':V.mine.k||V.game=='spy'||V.mine.b=='นักทาย'?'ดูบทของฉัน':'ดูคำของฉัน'}</button>`:''}${o.f||''}</div></div>`}
 const secret=m=>`<span>${m.h}</span><b>${esc(m.b)}</b><span>${m.s}</span>${m.m?`<span class="mis">ภารกิจตอนตอบ: ${m.m}</span>`:''}${m.list?`<span class="l"><u>${m.lh}</u><br>${names(m.list)}</span>`:''}`;
@@ -129,6 +135,7 @@ function game(){const v=V,g=v.game,t=v.todo,me=v.me;
  if(v.ph=='king')return king();
  const T=G[g].steps.length-1;
  if(!me.in)return waiting('รอตานี้จบก่อน','คุณจะได้เล่นตาถัดไป',{mine:false,at:-1});
+ if(g=='bomb')return bomb();
  if(v.ph=='reveal'){if(t)return page({act:1,at:0,h:open?'จำการ์ดของคุณไว้':'การ์ดลับของคุณ',p:open?'แตะการ์ดเพื่อซ่อน':'ให้คุณเห็นคนเดียวนะ',b:`<button class="card ${open?'open pop':''}" data-a="flip" aria-label="การ์ดลับ">${open?secret(v.mine):ic(g)+(g==='duck'?'แตะดูคำของฉัน':'แตะดูบทของฉัน')}</button>`,f:open?btn('ok','พร้อมเล่น'):''});
   return waiting('รอเพื่อนดูการ์ด',left(),{at:0})}
  if(v.ph=='turn'&&g=='duck'){const rd=`รอบ ${v.rd[0]} จาก ${v.rd[1]}`,pos=`${rd} · คนที่ ${v.pos[0]} จาก ${v.pos[1]}`,r2=v.rd[0]>1;if(t)return page({act:1,at:1,pic:av(me,'big'),h:r2?'ใบ้เพิ่มอีก 1 คำ':'พูดคำใบ้ 1 คำ',p:`<b>${rd}</b><br>${r2?'ห้ามซ้ำคำเดิมและห้ามซ้ำเพื่อน':'พูดออกเสียงให้ทุกคนได้ยิน ห้ามพูดคำในการ์ด'}`,mine:true,f:btn('ok','พูดแล้ว ส่งต่อ')});
@@ -157,6 +164,12 @@ function game(){const v=V,g=v.game,t=v.todo,me=v.me;
   if(t=='night-saw')return page({act:1,...o,time:1,pic:v.look.wolf?ic('wolf'):ic('rabbit'),h:`${esc(v.look.n)} ${v.look.wolf?'เป็นหมาป่า!':'ไม่ใช่หมาป่า'}`,p:'เก็บไว้ในใจก่อน',f:btn('ok','รู้แล้ว เข้านอน')});
   return waiting('หลับอยู่ ห้ามพูด',left(),{...o,mine:true})}
  return waiting('รอสักครู่','')}
+/* ---------- ระเบิดเวลา ---------- */
+function bomb(){const v=V,me=v.me.id,mine=v.hold.id==me,nth=`ลูกที่ ${v.bn+1} จาก ${v.bt}`,topic=`<div class="topic">${v.topic}</div>`;
+ if(v.ph=='arm')return page({act:mine,at:v.bn,time:1,pic:mine?av(v.me,'big'):ic('bomb'),h:mine?'คุณเริ่มก่อน':`${esc(v.hold.n)} เริ่มก่อน`,p:`${nth} · คิดคำในหมวดนี้ไว้เลย`,b:topic,f:`<p class="no">${mine?'เตรียมพูด เดี๋ยวปุ่มจะขึ้นมา':'ไม่ต้องกดอะไร'}</p>`});
+ if(v.ph=='bomb'){if(v.todo)return page({act:1,at:v.bn,pic:`<div class="shake">${ic('bomb')}</div>`,hot:1,h:'ระเบิดอยู่ที่คุณ!',p:'พูดมา 1 อย่าง ห้ามซ้ำเพื่อน',b:topic,f:`<button class="go huge" data-a="ok">พูดแล้ว ส่งให้ ${esc(v.nx.n)}!</button>`});
+  const nx=v.nx.id==me;return page({at:v.bn,pic:`<div class="duo">${av(v.hold,'big')}${ic('bomb','pic sm')}</div>`,h:`ระเบิดอยู่ที่ ${esc(v.hold.n)}`,p:nx?'<b>ต่อไปคุณ!</b> คิดไว้เลย':`ต่อไป ${esc(v.nx.n)}`,b:topic,f:NOPRESS+force()})}
+ return page({c:'bomb',at:v.bn-1,time:1,pic:`<div class="duo pop">${av(v.hold,'big')}${ic('boom','pic sm')}</div>`,h:mine?'บึ้ม! คุณโดนระเบิด':`บึ้ม! ${esc(v.hold.n)} โดนระเบิด`,p:v.bn<v.bt?`เหลืออีก ${v.bt-v.bn} ลูก ${mine?'คุณยังเล่นต่อได้':''}`:'ครบแล้ว มาดูว่าใครรอด',f:NOPRESS})}
 /* ---------- พระราชา ---------- */
 const IDEAS='ทุกคนเต้น 10 วินาที|ทุกคนพูดลงท้ายว่า “เพคะ” จนจบตาหน้า|ทุกคนชมคนทางขวา 1 อย่าง|ทุกคนทำหน้าตลกแล้วถ่ายรูปหมู่|ทุกคนร้องเพลงเดียวกัน 1 ท่อน|ทุกคนยืนขาเดียว 15 วินาที|ทุกคนเลียนแบบเสียงสัตว์คนละตัว|ทุกคนเรียกพระราชาว่า “ฝ่าบาท” จนจบตาหน้า|ทุกคนเดินแบบรอบวง|ทุกคนเล่ามุกแป้กคนละ 1 มุก|ทุกคนทำท่ากราบงาม ๆ ให้พระราชา|ทุกคนสลับที่นั่งกัน|ทุกคนห้ามยิ้ม 30 วินาที|ทุกคนโพสท่าซูเปอร์ฮีโร่|ทุกคนพูดชื่อตัวเองถอยหลัง|ทุกคนปรบมือให้พระราชา 10 วินาที'.split('|');
 const SPIN=3200,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let idea='',spinT=0,crowned='';
@@ -170,7 +183,7 @@ function king(){const v=V,k=v.king,left=SPIN-(Date.now()-slow);
 const url=()=>base+'#'+V.code;
 function qr(){const q=qrcode(0,'M');q.addData(url());q.make();return `<div class="qr" role="img" aria-label="QR เข้าห้อง ${V.code}">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div>`}
 function lobby(){const v=V,n=v.P.filter(p=>p.on).length,need=v.min-n,h=v.me.host;const ppl=`<div class="row">${v.P.map(p=>h&&p.id!=v.me.id?`<button class="chip ${p.on?'':'off'}" data-a="kick" data-v="${p.id}" aria-label="${esc(p.n)} แตะเพื่อเอาออก">${av(p)}${esc(p.n)}</button>`:`<span class="chip ${p.on?'':'off'}">${av(p)}${esc(p.n)}${p.id==v.me.id?' (คุณ)':''}</span>`).join('')}</div>`;
- const games=`<div class="seg" role="group" aria-label="เลือกเกม">${Object.keys(G).map(k=>`<button data-a="game" data-v="${k}" aria-pressed="${k===v.game}">${G[k].n}</button>`).join('')}</div>`;
+ const games=`<div class="seg" role="group" aria-label="เลือกเกม" data-five>${Object.keys(G).map(k=>`<button data-a="game" data-v="${k}" aria-pressed="${k===v.game}">${G[k].n}</button>`).join('')}</div>`;
  const settings=v.game!=='word'?'':`<div class="settings">
   <div class="setting"><b>ระดับคำ</b><div class="seg levels" role="group" aria-label="ระดับคำ">${Object.entries(E.LEVELS).map(([k,l])=>`<button data-a="level" data-v="${k}" aria-pressed="${k===v.level}">${l}</button>`).join('')}</div></div>
   <div class="setting"><b>เวลา <small>นาที</small></b><div class="seg times" role="group" aria-label="เวลาถามเป็นนาที">${v.times.map(t=>`<button data-a="time" data-v="${t}" aria-pressed="${t===v.askMin}">${t}</button>`).join('')}</div></div>
@@ -185,6 +198,7 @@ const scoring=()=>`<details class="rules"><summary>คิดคะแนนย�
  <p>ทีมชนะได้คนละ <b>3 แต้ม</b> แม้ถูกคัดออกระหว่างตา</p>
  <p>โบนัส <b>+1 ต่อตา</b> เมื่อโหวตถูกตัว แม้ทีมจะแพ้ นับเฉพาะรอบตัดสินของแต่ละครั้งที่โหวต</p>
  <p>ฝ่ายที่ต้องซ่อนตัวได้ <b>+1</b> เมื่อชนะโดยไม่มีใครโหวตจับได้เลย หรือเป็นสายลับที่ทายสถานที่ถูก</p>
+ <p>ระเบิดเวลา คนที่ไม่โดนระเบิดเลยได้ <b>3 แต้ม</b> ไม่มีโบนัส</p>
  <p>รวมสูงสุด 4 แต้มต่อตา ถ้าไม่มีใครทายคำลับได้หรือหยุดเกมกลางคัน จะไม่มีใครได้แต้ม</p>
  <p>เปลี่ยนเกมในห้องเดิมได้ แต้มเท่ากันได้อันดับเดียวกัน ออกจากห้องแล้วแต้มจะหาย</p></details>`;
 function standings(v){
@@ -204,11 +218,11 @@ function standings(v){
 }
 const fall=()=>`<div class="fall">${[...Array(28)].map((_,i)=>`<i style="left:${(i*37)%100}%;background:${PAL[i%10]};animation-delay:${(i*13%17)/10}s"></i>`).join('')}</div>`;
 function result(){const v=V,g=v.game,t=v.side=='town';
- const H={duck:t?'จับคนเนียนได้!':'คนเนียนรอด!',spy:t?'จับสายลับได้!':'สายลับชนะ!',word:v.side=='none'?'ไม่มีใครเดาคำได้':t?'จับ Insider ได้!':'Insider รอด!',wolf:t?'ชาวบ้านชนะ!':'หมาป่าชนะ!'}[g];
- const A={duck:()=>`<b>${names(v.bad.map(x=>x.n))}</b>ได้คำว่า “${v.w[1]}”<br>คนอื่นได้ “${v.w[0]}”`,spy:()=>`<b>สายลับคือ ${names(v.bad.map(x=>x.n))}</b>สถานที่คือ “${v.place}”${v.said?`<br>สายลับทายว่า “${v.said}”`:''}`,word:()=>`<b>คำลับคือ ${v.word}</b>Insider คือ ${names(v.bad.map(x=>x.n))}<br>ผู้นำคือ ${esc(v.ansN)}`,wolf:()=>`<b>หมาป่าคือ ${names(v.bad.map(x=>x.n))}</b>${names(v.sp)}`}[g]();
+ const H={bomb:v.side=='none'?'ไม่มีใครรอดเลย':!v.me.in?'ระเบิดครบแล้ว!':v.win?'คุณรอดระเบิด!':'คุณโดนระเบิด!',duck:t?'จับคนเนียนได้!':'คนเนียนรอด!',spy:t?'จับสายลับได้!':'สายลับชนะ!',word:v.side=='none'?'ไม่มีใครเดาคำได้':t?'จับ Insider ได้!':'Insider รอด!',wolf:t?'ชาวบ้านชนะ!':'หมาป่าชนะ!'}[g];
+ const A={bomb:()=>`<b>โดนระเบิด</b>${v.hits.map(x=>esc(x.n)+(x.x>1?` (${x.x} ลูก)`:'')).join(', ')}`,duck:()=>`<b>${names(v.bad.map(x=>x.n))}</b>ได้คำว่า “${v.w[1]}”<br>คนอื่นได้ “${v.w[0]}”`,spy:()=>`<b>สายลับคือ ${names(v.bad.map(x=>x.n))}</b>สถานที่คือ “${v.place}”${v.said?`<br>สายลับทายว่า “${v.said}”`:''}`,word:()=>`<b>คำลับคือ ${v.word}</b>Insider คือ ${names(v.bad.map(x=>x.n))}<br>ผู้นำคือ ${esc(v.ansN)}`,wolf:()=>`<b>หมาป่าคือ ${names(v.bad.map(x=>x.n))}</b>${names(v.sp)}`}[g]();
  const self=v.P.find(p=>p.id===v.me.id);
  const detail=!v.me.in?'เริ่มเก็บแต้มได้ในตาถัดไป':v.side==='none'?'ตานี้ไม่มีใครได้แต้ม':
-  `${v.win?'ทีมคุณชนะ':'ทีมคุณแพ้'} · <strong>+${self.gain} แต้ม</strong>${self.bonus?`<br>รวมโบนัส ${self.bonus} +1`:''}`;
+  `${g=='bomb'?(v.win?'ไม่โดนเลยทั้ง 3 ลูก':'ตาหน้าเอาใหม่'):v.win?'ทีมคุณชนะ':'ทีมคุณแพ้'} · <strong>+${self.gain} แต้ม</strong>${self.bonus?`<br>รวมโบนัส ${self.bonus} +1`:''}`;
  const footer=v.me.host?`<div class="replay">${v.heirs?btn('send','สุ่มพระราชา','data-t="king"')+`<button class="mine" data-a="again">เล่นอีกตา</button>`:btn('send','เล่นอีกตา','data-t="start"')}</div><button class="alt" data-a="lobby">เปลี่ยนเกม · เก็บแต้มต่อ</button>`:`<p class="no">รอ ${esc(v.host)} เลือกเกมต่อไป</p>`;
  return page({win:v.me.in&&v.win,pic:`<div class="duo">${v.bad.map(x=>av(x,'mid2')).join('')}</div>${v.me.in&&v.win?fall():''}`,h:H,p:detail,b:`<div class="ans">${A}${v.tally.length?`<details><summary>ผลโหวต</summary>${v.tally.map(([n,c])=>`${esc(n)} ${c}`).join(' · ')}</details>`:''}</div>${standings(v)}`,f:footer})
 }
@@ -217,7 +231,7 @@ function result(){const v=V,g=v.game,t=v.side=='town';
 const S={load:()=>'<div class="s"><div class="mid"><h1>กำลังเข้าห้อง...</h1></div></div>',
  home:()=>`<div class="s home"><div class="mid"><h1 class="logo" tabindex="-1">เนียนปะ<span class="q">?</span><svg class="eyes" viewBox="0 0 58 34" aria-hidden="true" stroke="#1b1830" stroke-width="3"><circle cx="17" cy="17" r="14" fill="#fff"/><circle cx="41" cy="17" r="14" fill="#fff"/><circle cx="21" cy="19" r="6" fill="#1b1830"/><circle cx="45" cy="19" r="6" fill="#1b1830"/></svg></h1>
 <p class="tagline">${online?'เลือกเกมเพื่อสร้างห้อง':'ลองเล่นกับเพื่อนบอท 11 คน'}</p>
-<div class="games">${['wolf','spy','word','duck'].map(k=>`<button data-a="pick" data-v="${k}" style="--c:var(--${k})">
+<div class="games">${['wolf','spy','word','duck','bomb'].map(k=>`<button data-a="pick" data-v="${k}" class="g-${k}" style="--c:var(--${k})">
  <span class="scene">${ic('sc-'+k,'')}${ic(k,'')}</span>
  <span class="label">${G[k].n}</span>
  <small>${DESC[k][1]}</small></button>`).join('')}</div>
@@ -241,7 +255,8 @@ const HOW=()=>`<h2>วิธีเล่น</h2>
  wolf:'หมาป่าเลือกเหยื่อตอนกลางคืน ดู ✓ ของเพื่อนในฝูงแล้วกดยืนยัน เสียงมากสุดชนะ ถ้าเสมอจะสุ่ม กลางวันทุกคนโหวตจับหมาป่า',
  spy:'สายลับคนเดียวไม่รู้สถานที่ ผลัดกันถาม 2 รอบแล้วโหวตจับ ถ้าโดนจับ สายลับยังทายสถานที่เพื่อพลิกชนะได้',
  word:'ทุกคนถามผู้นำเพื่อทายคำลับ ผู้นำตอบได้แค่ ใช่ ไม่ใช่ หรือไม่แน่ใจ ส่วน Insider รู้คำลับและคอยถามนำ พอทายถูกให้โหวตจับ Insider',
- duck:'อ่านคำของตัวเอง ใบ้คนละ 1 คำโดยไม่พูดคำลับ ผลัดกัน 2 รอบ แล้วโหวตว่าใครได้คำต่างจากเพื่อน'
+ duck:'อ่านคำของตัวเอง ใบ้คนละ 1 คำโดยไม่พูดคำลับ ผลัดกัน 2 รอบ แล้วโหวตว่าใครได้คำต่างจากเพื่อน',
+ bomb:'ใครถือระเบิดต้องพูดให้ตรงหมวด 1 อย่าง ห้ามซ้ำ แล้วรีบกดส่งต่อ บึ้มที่ใครคนนั้นโดน มี 3 ลูก โดนแล้วยังเล่นต่อได้ ใครไม่โดนเลยชนะ'
  }[k]}</p></div>`).join('')}
  <div style="--c:var(--king)">${ic('crown','')}<p><b>พระราชา</b>หลังจบตา สุ่มคนชนะ 1 คนให้ออกคำสั่งสนุก ๆ ปิดได้ที่เมนูของเจ้าห้อง</p></div></div>
  ${scoring()}<div class="b"><button class="go" data-a="close">เข้าใจแล้ว</button></div>`;

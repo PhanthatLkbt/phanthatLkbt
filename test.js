@@ -163,3 +163,27 @@ test('a tied first vote gives no bonus and replaying a stale ballot has no effec
   assert.equal(view(b).me.score,0);assert.equal(view(a).me.score,1);
   assert.equal(view(odd).me.score,3);
 });
+
+test('time bomb: only the holder can pass, the fuse stays secret, and survivors score',()=>{
+  const {r,view,act,host}=table('bomb',6);
+  act(r.P[1].id,'start');assert.equal(r.ph,'lobby');
+  host('start');
+  for(let n=0;n<3;n++){
+    assert.equal(r.ph,'arm');assert(view().topic);
+    E.tick(r,r.end);assert.equal(r.ph,'bomb');
+    const fuse=r.end;
+    assert(fuse-Date.now()>19000&&fuse-Date.now()<=60000);
+    for(const p of r.P){const v=view(p.id);assert.equal(v.left,null);assert(!JSON.stringify(v).includes(String(fuse)));assert.equal(v.todo,p.id===r.g.hold?'bomb':null)}
+    const from=r.g.hold,to=view().nx.id,old=r.turnNo;
+    act(to,'ok');assert.equal(r.g.hold,from);
+    act(from,'ok');assert.equal(r.g.hold,to);assert.equal(r.end,fuse);
+    E.act(r,from,{t:'ok',n:old});assert.equal(r.g.hold,to);
+    if(n===1){const off=view().nx.id;E.setOn(r,off,false);assert.notEqual(view().nx.id,off);E.setOn(r,off,true)}
+    E.tick(r,fuse);assert.equal(r.ph,'boom');assert.equal(r.g.hits[to]>0,true);
+    act(to,'ok');assert.equal(r.g.hold,to);
+    E.tick(r,r.end);
+  }
+  assert.equal(r.ph,'result');
+  for(const p of r.P){const hit=!!r.g.hits[p.id];assert.equal(p.score,hit?0:3);assert.equal(p.byGame.bomb,p.score);assert.equal(view(p.id).win,!hit)}
+  host('king');assert.equal(r.ph,'king');assert(!r.g.hits[r.g.king]);
+});

@@ -17,6 +17,7 @@
   --word: #f6aecd;
   --duck: #ffda7d;
   --king: #ffab8a;
+  --bomb: #ff8a7a;
   --f: Nian, system-ui, sans-serif;
 }
 * {box-sizing: border-box; min-width: 0}
@@ -90,6 +91,18 @@ input::placeholder {color: #98989e; font-weight: 450}
   .join {margin-top: 15px}
 }
 
+/* Fifth game: one wide card on phones, a fifth column on wide screens */
+@media (max-width: 919px) {
+  .games .g-bomb {grid-column: 1/-1; display: grid; grid-template-columns: 42% 1fr; grid-template-rows: 1fr 1fr; align-items: center; padding: 0; text-align: center}
+  .games .g-bomb .scene {grid-row: 1/3; height: clamp(72px,11svh,104px); margin: 0}
+  .games .g-bomb .label {align-self: end}
+  .games .g-bomb small {align-self: start}
+}
+@media (min-width: 920px) {
+  .s.home {max-width: 1180px}
+  .home .games {grid-template-columns: repeat(5,1fr)}
+}
+
 /* Current turn and actions */
 .top {display: flex; align-items: center; min-height: 46px; gap: 10px}
 .top ol {display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; flex: 1}
@@ -126,6 +139,18 @@ input::placeholder {color: #98989e; font-weight: 450}
 .royal .av {display: block}
 .demo {background: var(--key); color: #121604; text-align: center; font-size: 14px; font-weight: 600; padding: 5px}
 
+/* Time bomb */
+.topic {font: 750 clamp(27px,8.6vw,38px)/1.4 var(--f); background: var(--card); border: 1.5px solid var(--bomb); border-radius: 22px; padding: 14px 22px; overflow-wrap: anywhere}
+.s:not(.act) .topic {font-size: 25px; border-color: var(--line)}
+.hot {position: relative; isolation: isolate}
+.hot .end {background: none}
+.hot:before {content: ''; position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 38%,#7a1f1a,#2a0907 55%,#000 90%)}
+.hot .mid h1:before {color: var(--bomb)!important}
+.hot .topic {background: #1c0806}
+.go.huge {min-height: 124px; font-size: clamp(22px,7vw,28px); background: var(--bomb); color: #240503}
+.shake {animation: shake .18s infinite alternate}
+@keyframes shake {from{transform: rotate(-5deg) translateX(-3px)}to{transform: rotate(5deg) translateX(3px)}}
+
 /* Room */
 .scores,.share {border-radius: 22px; min-height: 44px; font-size: 14px}
 .scores:before {content: ''; display: inline-block; width: 3px; height: 12px; border-radius: 1px; margin: 0 13px 0 4px; background: var(--key); box-shadow: -5px 5px var(--key),5px 2px var(--key); clip-path: inset(0 -6px 0)}
@@ -150,6 +175,10 @@ input::placeholder {color: #98989e; font-weight: 450}
 .roster .row {justify-content: flex-start}
 .roster p {margin-bottom: 9px; text-align: left; font-weight: 600}
 .roster b {color: var(--key)}
+
+.seg[data-five] {grid-template-columns: repeat(6,1fr)}
+.seg[data-five] button {grid-column: span 2}
+.seg[data-five] button:nth-child(n+4) {grid-column: span 3}
 
 /* Standings */
 .replay {display: flex; gap: 9px}
@@ -185,7 +214,7 @@ button.chip {min-height: 44px}
 .player b {font-size: 18px}
 .player p {text-align: center; padding: 0 8px 12px}
 .badge {width: 18px; height: 15px; margin-left: 5px}
-.split {grid-template-columns: repeat(4,1fr); text-align: center; padding: 9px 0; font-size: 13px}
+.split {grid-template-columns: repeat(5,1fr); text-align: center; padding: 9px 0; font-size: clamp(11px,3.1vw,13px)}
 .split b {display: block}
 .rules {margin-top: 10px}
 .rules summary {font-size: 16px; font-weight: 600; color: var(--ink)}
